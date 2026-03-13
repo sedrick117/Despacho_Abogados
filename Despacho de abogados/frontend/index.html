@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Despacho de Abogados - Servicios Legales Profesionales</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="nav-brand">
+                <h1>Despacho Legal</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#servicios">Servicios</a></li>
+                <li><a href="#beneficios">Por qué Elegirnos</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+                <li><a href="login.html" class="btn btn-primary btn-small">Acceder</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Asesoría Jurídica Profesional</h1>
+            <p class="hero-subtitle">Soluciones legales confiables para tu negocio y familia</p>
+            <button class="btn btn-primary btn-large" onclick="goToAuth()">Comenzar Ahora</button>
+        </div>
+    </section>
+
+    <!-- Servicios Section -->
+    <section id="servicios" class="servicios">
+        <div class="container">
+            <h2 class="section-title">Nuestros Servicios</h2>
+            <div class="grid grid-3">
+                <div class="card">
+                    <h3>Derecho Civil</h3>
+                    <p>Soluciones en asuntos civiles, contratos, propiedad y responsabilidad civil.</p>
+                    <a href="login.html" class="btn btn-outline">Más información</a>
+                </div>
+                <div class="card">
+                    <h3>Derecho Familiar</h3>
+                    <p>Asesoramiento en asuntos familiares, divorcios, custodias y herencias.</p>
+                    <a href="login.html" class="btn btn-outline">Más información</a>
+                </div>
+                <div class="card">
+                    <h3>Trámites Legales</h3>
+                    <p>Gestión de trámites administrativos y documentación legal requerida.</p>
+                    <a href="login.html" class="btn btn-outline">Más información</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beneficios Section -->
+    <section id="beneficios" class="beneficios">
+        <div class="container">
+            <h2 class="section-title">Por qué Elegirnos</h2>
+            <div class="grid grid-3">
+                <div class="beneficio-card">
+                    <div class="beneficio-icon">📋</div>
+                    <h3>Profesionales Certificados</h3>
+                    <p>Abogados con amplia experiencia y certificaciones reconocidas en el ámbito legal.</p>
+                </div>
+                <div class="beneficio-card">
+                    <div class="beneficio-icon">⚡</div>
+                    <h3>Atención Rápida</h3>
+                    <p>Respuestas ágiles a tus consultas y seguimiento constante de tus casos.</p>
+                </div>
+                <div class="beneficio-card">
+                    <div class="beneficio-icon">💰</div>
+                    <h3>Precios Transparentes</h3>
+                    <p>Sin sorpresas. Cotiza directamente desde nuestra plataforma online.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonios Section -->
+    <section class="testimonios">
+        <div class="container">
+            <h2 class="section-title">Lo que Dicen Nuestros Clientes</h2>
+            <div class="grid grid-2">
+                <div class="testimonio-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"Excelente servicio, muy profesionales. Me ayudaron a resolver mi caso de manera rápida y eficiente."</p>
+                    <strong>- María García</strong>
+                </div>
+                <div class="testimonio-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"Recomiendo ampliamente este despacho. Atienden con paciencia y saben lo que hacen."</p>
+                    <strong>- Juan López</strong>
+                </div>
+                <div class="testimonio-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"La plataforma es muy amigable y poder consultar desde mi computadora facilita todo el proceso."</p>
+                    <strong>- Patricia Rodríguez</strong>
+                </div>
+                <div class="testimonio-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p>"Excelente relación precio-servicio. Definitivamente volveré cuando necesite asesoría legal."</p>
+                    <strong>- Carlos Mendez</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container text-center">
+            <h2>¿Listo para comenzar?</h2>
+            <p>Únete a cientos de clientes satisfechos. Registrate ahora y consulta con nuestros abogados.</p>
+            <button class="btn btn-primary btn-large" onclick="goToAuth()">Registrarse Gratis</button>
+        </div>
+    </section>
+
+    <!-- Contacto Section -->
+    <section id="contacto" class="contacto">
+        <div class="container">
+            <h2 class="section-title">Contacto</h2>
+            <div class="grid grid-3">
+                <div class="contacto-item">
+                    <h3>📍 Ubicación</h3>
+                    <p>Calle Principal #123<br>Ciudad, CP 12345<br>México</p>
+                </div>
+                <div class="contacto-item">
+                    <h3>📞 Teléfono</h3>
+                    <p>+52 1 123 456 7890<br>+52 1 098 765 4321</p>
+                </div>
+                <div class="contacto-item">
+                    <h3>✉️ Email</h3>
+                    <p>contacto@despacho.com<br>info@despacho.com</p>
+                </div>
+            </div>
+            <div class="redes-sociales">
+                <h3>Síguenos en Redes Sociales</h3>
+                <div class="social-links">
+                    <a href="https://facebook.com" target="_blank">Facebook</a>
+                    <a href="https://instagram.com" target="_blank">Instagram</a>
+                    <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+                    <a href="https://wa.me/525555555555" target="_blank">WhatsApp</a>
+                    <a href="mailto:contacto@despacho.com">Email</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Despacho de Abogados. Todos los derechos reservados.</p>
+            <div class="footer-links">
+                <a href="#">Privacidad</a>
+                <a href="#">Términos</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/landing.js"></script>
+</body>
+</html>
