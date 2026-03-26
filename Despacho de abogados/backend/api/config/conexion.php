@@ -1,5 +1,6 @@
 <?php
 require_once "global.php";
+header('Content-Type: application/json; charset=utf-8');
 $conexion = new mysqli(DB_HOST, DB_USERNAME, DB_PASSWORD, DB_NAME);
 mysqli_set_charset($conexion, DB_ENCODE);
 if ($conexion->connect_error) die("Fallo la conexión: " . $conexion->connect_error);

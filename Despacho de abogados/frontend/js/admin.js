@@ -6,7 +6,7 @@ let usuarioActualId = null;
 document.addEventListener('DOMContentLoaded', async () => {
     // Verificar autenticación y rol admin
     if (!Auth.isAuthenticated()) {
-        window.location.href = 'login.html';
+        window.location.href = CONFIG.ROUTES.LOGIN;
         return;
     }
 
@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (user.rol !== 'admin') {
         showToast('Solo administradores pueden acceder', 'error');
         setTimeout(() => {
-            window.location.href = 'home.html';
+            window.location.href = CONFIG.ROUTES.HOME;
         }, 1500);
         return;
     }
@@ -249,10 +249,16 @@ function editarCaso(idCaso) {
 }
 
 // LOGOUT
-function logout() {
-    if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
-        Auth.logout();
-    }
+async function logout() {
+    const ok = await Notify.confirm('¿Estás seguro de que deseas cerrar sesión?', {
+        title: 'Cerrar sesión',
+        confirmText: 'Cerrar sesión',
+        cancelText: 'Permanecer'
+    });
+
+    if (!ok) return;
+
+    Auth.logout();
 }
 
 // TOAST

@@ -1,33 +1,26 @@
 <?php
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__ . '/../lib/DiagnosticLogger.php';
+
+if (empty($_SERVER['REQUEST_ID'])) {
+    $_SERVER['REQUEST_ID'] = $_SERVER['HTTP_X_REQUEST_ID'] ?? ('req_' . bin2hex(random_bytes(6)) . '_' . time());
+}
+header('X-Request-ID: ' . $_SERVER['REQUEST_ID']);
+
+DiagnosticLogger::boot('controllers/carrito.php');
+DiagnosticLogger::logRequestStart();
 
 try {
     require_once __DIR__ . '/../models/CarritoModel.php';
-    require_once __DIR__ . '/../config/JwtHandler.php';
+    require_once __DIR__ . '/../middleware/AuthMiddleware.php';
 
-    $jwt = new JwtHandler();
     $model = new CarritoModel();
     $method = $_SERVER['REQUEST_METHOD'];
 
     // Obtener datos POST/PUT
     $data = json_decode(file_get_contents('php://input'), true);
 
-    // Verificar autenticación JWT
-    $token = $jwt->getTokenFromHeader();
-    if (!$token) {
-        http_response_code(401);
-        echo json_encode(['error' => 'Token no proporcionado']);
-        exit;
-    }
-
-    $token_result = $jwt->verifyToken($token);
-    if (!$token_result['valid']) {
-        http_response_code(401);
-        echo json_encode(['error' => 'Token inválido o expirado']);
-        exit;
-    }
-
-    $id_cliente = $token_result['payload']['id_usuario'];
+    $id_cliente = AuthMiddleware::requireAuthUserId();
     // opcional: renovar expiración en cada petición extendiendo token (si se devuelve al cliente)
     // (no borramos el token viejo aquí, el frontend puede pedir uno nuevo usando el mismo payload)
 
@@ -64,6 +57,10 @@ if ($method === 'GET') {
 } else if ($method === 'POST') {
     if (!isset($_GET['action'])) {
         http_response_code(400);
+        DiagnosticLogger::logHttpResult(400, 'Carrito sin acción', [
+            'suggested_solution' => 'Enviar query param action=agregar|finalizar|vaciar.',
+            'review_files' => ['frontend/js/cart.js', 'backend/api/controllers/carrito.php']
+        ]);
         echo json_encode(['error' => 'Acción requerida']);
         exit;
     }
@@ -80,6 +77,11 @@ if ($method === 'GET') {
 
             if (!$id_abogado || !$precio || ! $id_producto) {
                 http_response_code(400);
+                DiagnosticLogger::logHttpResult(400, 'Agregar al carrito con datos incompletos', [
+                    'action' => 'agregar',
+                    'suggested_solution' => 'Enviar id_abogado, precio e id_servicio/id_tramite.',
+                    'review_files' => ['frontend/js/home.js', 'frontend/js/cart.js', 'backend/api/controllers/carrito.php']
+                ]);
                 echo json_encode(['error' => 'id_abogado, precio y un identificador de producto requeridos']);
                 break;
             }
@@ -89,12 +91,24 @@ if ($method === 'GET') {
                 $id_carrito = $model->crearCarrito($id_cliente, $id_abogado);
                 if (!$id_carrito) {
                     http_response_code(500);
+                    DiagnosticLogger::logHttpResult(500, 'Fallo al crear carrito', [
+                        'action' => 'agregar',
+                        'id_cliente' => $id_cliente,
+                        'review_files' => ['backend/api/models/CarritoModel.php', 'backend/api/controllers/carrito.php']
+                    ]);
                     echo json_encode(['error' => 'No se pudo crear el carrito']);
                     break;
                 }
             } else {
                 if ($carritoRow['id_abogado'] != $id_abogado) {
                     http_response_code(400);
+                    DiagnosticLogger::logHttpResult(400, 'Conflicto de abogado en carrito', [
+                        'action' => 'agregar',
+                        'current_abogado' => $carritoRow['id_abogado'],
+                        'requested_abogado' => $id_abogado,
+                        'suggested_solution' => 'Vaciar carrito o mantener mismo abogado para todos los items.',
+                        'review_files' => ['frontend/js/home.js', 'backend/api/controllers/carrito.php']
+                    ]);
                     echo json_encode(['error' => 'Ya tienes un carrito con otro abogado. Vacíalo o finalízalo primero.']);
                     break;
                 }
@@ -106,9 +120,18 @@ if ($method === 'GET') {
 
             if ($ok) {
                 http_response_code(201);
+                DiagnosticLogger::logHttpResult(201, 'Item agregado al carrito', [
+                    'action' => 'agregar',
+                    'id_cliente' => $id_cliente,
+                    'id_producto' => $id_producto
+                ]);
                 echo json_encode(['success' => true, 'message' => 'Item agregado']);
             } else {
                 http_response_code(500);
+                DiagnosticLogger::logHttpResult(500, 'Error agregando item al carrito', [
+                    'action' => 'agregar',
+                    'review_files' => ['backend/api/models/CarritoModel.php', 'backend/api/controllers/carrito.php']
+                ]);
                 echo json_encode(['error' => 'Error agregando el item']);
             }
             break;
@@ -173,6 +196,10 @@ if ($method === 'GET') {
 $model->close();
 
 } catch (Exception $e) {
+    DiagnosticLogger::logException($e, 'controllers/carrito.php', [
+        'suggested_solution' => 'Revisar modelo de carrito y autenticación requerida para la acción.',
+        'review_files' => ['backend/api/models/CarritoModel.php', 'backend/api/middleware/AuthMiddleware.php']
+    ]);
     http_response_code(500);
     echo json_encode([
         'error' => 'Error interno del servidor',
@@ -181,6 +208,10 @@ $model->close();
         'line' => $e->getLine()
     ]);
 } catch (Throwable $t) {
+    DiagnosticLogger::logException($t, 'controllers/carrito.php', [
+        'suggested_solution' => 'Corregir error fatal en flujo de carrito y validar datos de entrada.',
+        'review_files' => ['backend/api/controllers/carrito.php', 'backend/api/models/CarritoModel.php']
+    ]);
     http_response_code(500);
     echo json_encode([
         'error' => 'Error fatal',

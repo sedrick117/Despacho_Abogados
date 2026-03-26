@@ -8,12 +8,29 @@ test('test', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Contraseña' }).click();
   await page.getByRole('textbox', { name: 'Contraseña' }).fill('(Pop.123)');
   await page.locator('#login-submit').click();
-  await page.getByText('Despacho Legal Abogados').click();
-  await page.getByRole('link', { name: 'Trámites' }).click();
-  await page.getByRole('button', { name: '🛍️' }).click();
-  page.once('dialog', dialog => {
-    console.log(`Dialog message: ${dialog.message()}`);
-    dialog.dismiss().catch(() => {});
+  await expect(page).toHaveURL(/home\.html/);
+
+  await page.evaluate(async () => {
+    if (window.Cart && typeof window.Cart.clearCart === 'function') {
+      await window.Cart.clearCart();
+      await window.Cart.clearCart();
+    }
   });
-  await page.getByRole('button', { name: '🗑️ Cancelar' }).click();
+  await page.locator('.cart-widget').click();
+  await expect(page.locator('#cart-items')).toContainText('Carrito vacío');
+  await page.locator('#cart-sidebar .close').click();
+
+  await page.getByRole('link', { name: 'Servicios' }).click();
+  await page.getByRole('button', { name: 'Agregar al Carrito' }).first().click();
+  await page.locator('#modal-abogado').selectOption({ index: 1 });
+  await page.locator('#cart-modal').getByRole('button', { name: 'Agregar al Carrito' }).click();
+  await expect(page.locator('#cart-modal')).not.toHaveClass(/active/);
+
+  await page.locator('.cart-widget').click();
+  await page.getByRole('button', { name: 'Procesar Compra' }).click();
+  await page.locator('.notify-dialog').getByRole('button', { name: 'Procesar compra' }).click();
+
+  await page.getByRole('button', { name: 'Cancelar Venta' }).click();
+  await page.getByRole('button', { name: 'Sí, cancelar venta' }).click();
+  await expect(page.locator('#receipt-modal')).not.toHaveClass(/active/);
 });

@@ -10,9 +10,15 @@ Guía rápida para instalar, entender el flujo principal (ventas / cancelaciones
 
 2) Instalación rápida (XAMPP)
 - Importar `backend/database/Despacho_COMPLETA.sql` en phpMyAdmin.
-- Colocar la carpeta en `htdocs` y abrir:
+- Colocar la carpeta en `htdocs`.
+- Iniciar Apache y MySQL en XAMPP.
+- Abrir:
   `http://localhost/7A_Concurrente/Despacho%20de%20abogados/frontend/index.html`
 - Ajustar credenciales en `backend/api/config/conexion.php` o usar variables de entorno.
+
+Acceso principal:
+- `http://localhost/7A_Concurrente/Despacho%20de%20abogados/`
+- `http://localhost/7A_Concurrente/Despacho%20de%20abogados/frontend/index.html`
 
 3) Endpoints esenciales
 - `backend/api/controllers/ventas.php`
@@ -328,7 +334,7 @@ Cada módulo tiene responsabilidad única:
 
 3. **Verifica la conexión:**
    ```
-   Abre: http://localhost/7A_Concurrente/Despacho de abogados/frontend/index.html
+  Abre: http://localhost/7A_Concurrente/Despacho%20de%20abogados/frontend/index.html
    ```
 
 4. **Inicia sesión como ADMIN:**
@@ -385,7 +391,7 @@ Body:
 ### 📝 Modificados:
 - `frontend/css/variables.css` - Colores mejorados
 - `frontend/css/home.css` - Diseño elegante (completamente renovado)
-- `frontend/home.html` - Incluye receipt.js
+- `server/views/pages/home.ejs` - Incluye scripts del flujo de recibo y compras
 - `backend/api/models/VentasModel.php` - cancelarVenta() mejorado
 
 ---
@@ -417,31 +423,6 @@ Body:
 - [x] 16 servicios categorizados
 - [x] Disponibilidad horaria
 - [x] Relaciones establecidas
-
----
-
-## 📌 Requisitos del repositorio
-
-El repositorio debe incluir:
-
-- Playwright configuration
-  - El proyecto ya tiene `playwright.config.js` en la raíz, que define navegadores, timeouts, y rutas de tests.
-- All automated tests
-  - Existen tests E2E en `tests/` como `login.test.js`, `cart.test.js`, `cancel_sell.test.js`, y se ejecutan con Playwright.
-- Proper folder structure
-  - Organización clara:
-    - `backend/api/` para endpoints y modelos PHP,
-    - `backend/database/` para scripts SQL,
-    - `frontend/` para UI y assets,
-    - `tests/` para scripts de automatización.
-- README file explaining:
-  - How to install
-    - Describir la instalación de XAMPP, importación de `backend/database/Despacho_COMPLETA.sql`, y edición de `backend/api/config/conexion.php`.
-  - How to execute tests
-    - Ejecutar `npx playwright test` desde la raíz; usar `npx playwright test --reporter=html` para reportes interactivos.
-  - How to generate reports
-    - `npx playwright show-report` para abrir el reporte HTML, y opcionalmente `npx playwright test --reporter=html --output=playwright-report`.
-
 
 ### ✅ Frontend Moderno
 

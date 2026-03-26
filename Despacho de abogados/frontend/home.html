@@ -1,205 +1,180 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home - Despacho de Abogados</title>
-    <link rel="stylesheet" href="css/variables.css">
-    <link rel="stylesheet" href="css/home.css">
-</head>
-<body>
-    <!-- Navbar -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home - Despacho Legal</title>
+    <link rel="stylesheet" href="css/notifications.css" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/home.css" />
+  </head>
+  <body>
     <nav class="navbar">
-        <div class="container navbar-content">
-            <div class="nav-brand">
-                <h1>Despacho Legal</h1>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="#" data-section="abogados">Abogados</a></li>
-                <li><a href="#" data-section="servicios">Servicios</a></li>
-                <li><a href="#" data-section="tramites">Trámites</a></li>
-                <li><a href="#" data-section="contacto">Contacto</a></li>
-            </ul>
-            <div class="nav-right">
-                <div class="cart-widget">
-                    <span class="cart-icon">🛒</span>
-                    <span class="cart-count" id="cart-count">0</span>
-                </div>
-                <!-- botón de compras flotante fuera del widget del carrito para evitar
-                     transformaciones y problemas de ubicación -->
-                <div class="purchases-menu">
-                    <button id="purchases-btn" class="btn btn-outline btn-small" title="Mis Compras">
-                        <span>🛍️</span>
-                        <span id="purchases-indicator" class="purchases-indicator">1</span>
-                    </button>
-                    <div id="purchases-dropdown" class="purchases-dropdown"></div>
-                </div>
-                <div class="user-menu">
-                    <button id="user-btn" class="btn btn-outline btn-small" style="display: flex; align-items: center; gap: 0.5rem;">
-                        <span id="user-name">Usuario</span>
-                        <span id="user-saldo" class="user-saldo" style="margin-left: 10px; color: #4CAF50; font-weight: bold;">$0.00</span>
-                    </button>
-                    <div id="user-dropdown" class="dropdown-menu">
-                        <a href="#" id="admin-link" data-role="admin-link">Panel Admin</a>
-                        <a href="#" id="logout-link">Cerrar Sesión</a>
-                    </div>
-                </div>
-            </div>
+      <div class="container navbar-content">
+        <div class="nav-brand">
+          <h1>Despacho Legal</h1>
         </div>
+        <ul class="nav-menu">
+          <li><a href="#" data-section="abogados">Abogados</a></li>
+          <li><a href="#" data-section="servicios">Servicios</a></li>
+          <li><a href="#" data-section="tramites">Trámites</a></li>
+          <li><a href="#" data-section="contacto">Contacto</a></li>
+        </ul>
+        <div class="nav-right">
+          <a href="facturacion.html" class="btn btn-primary btn-small facturar-quick-link" title="Ir a Facturación">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6.75V3.75m0 3h3m-3 0-4.5 4.5m-4.5.75h4.5m-4.5 3h7.5M6 21h9a2.25 2.25 0 0 0 2.25-2.25v-6"/>
+              </svg>
+            </span>
+            <span>Facturar</span>
+          </a>
+          <div class="cart-widget">
+            <span class="cart-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386a1.5 1.5 0 0 1 1.463 1.171L5.625 6.75m0 0h13.318a1.5 1.5 0 0 1 1.467 1.813l-1.2 5.25a1.5 1.5 0 0 1-1.467 1.187H8.25a1.5 1.5 0 0 1-1.467-1.187L5.625 6.75Zm0 0L4.5 3.75M9 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm9 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"/>
+              </svg>
+            </span>
+            <span class="cart-count" id="cart-count">0</span>
+          </div>
+          <div class="purchases-menu">
+            <button id="purchases-btn" class="btn btn-outline btn-small" title="Mis Compras">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5m-14.625 0 .9 11.25A2.25 2.25 0 0 0 8.768 20.25h6.465a2.25 2.25 0 0 0 2.243-2.25l.9-11.25M9 6.75V6a3 3 0 1 1 6 0v.75"/>
+                </svg>
+              </span>
+              <span id="purchases-indicator" class="purchases-indicator">1</span>
+            </button>
+            <div id="purchases-dropdown" class="purchases-dropdown"></div>
+          </div>
+          <div class="user-menu">
+            <button id="user-btn" class="btn btn-outline btn-small user-btn">
+              <span id="user-name">Usuario</span>
+              <span class="saldo-wrap">
+                <img src="../pejecoin.png" alt="Pejecoin" class="saldo-coin" />
+                <span id="user-saldo" class="user-saldo user-saldo-badge">$0.00</span>
+              </span>
+            </button>
+            <div id="user-dropdown" class="dropdown-menu">
+              <a href="#" id="admin-link" data-role="admin-link">Panel Admin</a>
+              <a href="#" id="logout-link">Cerrar Sesión</a>
+            </div>
+          </div>
+        </div>
+      </div>
     </nav>
 
-    <!-- Main Content -->
     <div class="container main-content">
-        <!-- Sección Abogados -->
-        <section id="abogados-section" class="section active">
-            <h2>Nuestros Abogados</h2>
-            <div class="grid grid-3" id="abogados-list">
-                <!-- Cargará dinamicamente -->
-                <div class="card">
-                    <div class="spinner"></div>
-                    <p>Cargando abogados...</p>
-                </div>
-            </div>
-        </section>
+      <section id="abogados-section" class="section active">
+        <h2>Nuestros Abogados</h2>
+        <div class="grid grid-3" id="abogados-list">
+          <div class="card"><div class="spinner"></div><p>Cargando abogados...</p></div>
+        </div>
+      </section>
 
-        <!-- Sección Servicios -->
-        <section id="servicios-section" class="section">
-            <h2>Servicios Disponibles</h2>
-            <div class="grid grid-3" id="servicios-list">
-                <!-- Cargará dinamicamente -->
-                <div class="card">
-                    <div class="spinner"></div>
-                    <p>Cargando servicios...</p>
-                </div>
-            </div>
-        </section>
+      <section id="servicios-section" class="section">
+        <h2>Servicios Disponibles</h2>
+        <div class="grid grid-3" id="servicios-list">
+          <div class="card"><div class="spinner"></div><p>Cargando servicios...</p></div>
+        </div>
+      </section>
 
-        <!-- Sección Trámites -->
-        <section id="tramites-section" class="section">
-            <h2>Trámites Legales</h2>
-            <div class="grid grid-3" id="tramites-list">
-                <!-- Cargará dinamicamente -->
-                <div class="card">
-                    <div class="spinner"></div>
-                    <p>Cargando trámites...</p>
-                </div>
-            </div>
-        </section>
+      <section id="tramites-section" class="section">
+        <h2>Trámites Legales</h2>
+        <div class="grid grid-3" id="tramites-list">
+          <div class="card"><div class="spinner"></div><p>Cargando trámites...</p></div>
+        </div>
+      </section>
 
-        <!-- Sección Contacto -->
-        <section id="contacto-section" class="section">
-            <h2>Contacto</h2>
-            <div class="grid grid-2">
-                <div>
-                    <h3>Información de Contacto</h3>
-                    <p><strong>📍 Ubicación:</strong> Calle Principal #123, Ciudad, CP 12345</p>
-                    <p><strong>📞 Teléfono:</strong> +52 1 123 456 7890</p>
-                    <p><strong>✉️ Email:</strong> contacto@despacho.com</p>
-                    <h3 style="margin-top: 2rem;">Redes Sociales</h3>
-                    <div class="social-links">
-                        <a href="https://facebook.com" target="_blank">Facebook</a>
-                        <a href="https://instagram.com" target="_blank">Instagram</a>
-                        <a href="https://linkedin.com" target="_blank">LinkedIn</a>
-                        <a href="https://wa.me/525555555555" target="_blank">WhatsApp</a>
-                    </div>
-                </div>
-                <div>
-                    <h3>Formulario de Contacto</h3>
-                    <form id="contact-form" onsubmit="handleContact(event)">
-                        <div class="form-group">
-                            <input type="text" placeholder="Tu nombre" required class="form-input">
-                        </div>
-                        <div class="form-group">
-                            <input type="email" placeholder="Tu email" required class="form-input">
-                        </div>
-                        <div class="form-group">
-                            <textarea placeholder="Tu mensaje" class="form-textarea" required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-full">Enviar Mensaje</button>
-                    </form>
-                </div>
-            </div>
-        </section>
+      <section id="contacto-section" class="section">
+        <h2>Contacto</h2>
+        <div class="grid grid-2">
+          <div>
+            <h3>Información de Contacto</h3>
+            <p><strong>Ubicación:</strong> Calle Principal #123, Ciudad, CP 12345</p>
+            <p><strong>Teléfono:</strong> +52 1 123 456 7890</p>
+            <p><strong>Email:</strong> contacto@despacho.com</p>
+          </div>
+          <div>
+            <h3>Formulario de Contacto</h3>
+            <form id="contact-form" onsubmit="handleContact(event)">
+              <div class="form-group"><input type="text" placeholder="Tu nombre" required class="form-input"></div>
+              <div class="form-group"><input type="email" placeholder="Tu email" required class="form-input"></div>
+              <div class="form-group"><textarea placeholder="Tu mensaje" class="form-textarea" required></textarea></div>
+              <button type="submit" class="btn btn-primary btn-full">Enviar Mensaje</button>
+            </form>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <!-- Modal agregar al carrito -->
     <div id="cart-modal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeCartModal()">&times;</span>
-            <h2>Agregar al Carrito</h2>
-
-            <div id="modal-servicio-info">
-                <!-- Información del servicio aquí -->
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Selecciona un Abogado</label>
-                <select id="modal-abogado" class="form-input">
-                    <option value="">-- Selecciona un abogado --</option>
-                </select>
-            </div>
-
-            <button class="btn btn-primary btn-full" onclick="addToCart()">Agregar al Carrito</button>
+      <div class="modal-content">
+        <span class="close" onclick="closeCartModal()">&times;</span>
+        <h2>Agregar al Carrito</h2>
+        <div id="modal-servicio-info"></div>
+        <div class="form-group">
+          <label class="form-label">Selecciona un Abogado</label>
+          <select id="modal-abogado" class="form-input"><option value="">-- Selecciona un abogado --</option></select>
         </div>
+        <button class="btn btn-primary btn-full" onclick="addToCart()">Agregar al Carrito</button>
+      </div>
     </div>
 
-    <!-- Carrito Lateral -->
-<div id="cart-sidebar" class="cart-sidebar">
-    <div class="cart-header">
-        <h2 style="color: white;">Mi Carrito</h2>
-        <span class="close" onclick="toggleCart()">&times;</span>
-    </div>
-
-    <div class="cart-items" id="cart-items">
-        <p class="text-center text-muted">Carrito vacío</p>
-    </div>
-
-    <div class="cart-footer" id="cart-footer">
-        <div class="cart-total">
-            <strong>Total:</strong>
-            <span id="cart-total">$0.00</span>
-        </div>
+    <div id="cart-sidebar" class="cart-sidebar">
+      <div class="cart-header"><h2 style="color:white;">Mi Carrito</h2><span class="close" onclick="toggleCart()">&times;</span></div>
+      <div class="cart-items" id="cart-items"><p class="text-center text-muted">Carrito vacío</p></div>
+      <div class="cart-footer" id="cart-footer">
+        <div class="cart-total"><strong>Total:</strong><span id="cart-total">$0.00</span></div>
         <button class="btn btn-primary btn-full" onclick="checkout()">Procesar Compra</button>
         <button class="btn btn-outline btn-full" onclick="clearCart()">Vaciar Carrito</button>
+      </div>
     </div>
-</div>
 
-    <!-- Receipt Modal -->
     <div id="receipt-modal" class="receipt-modal">
-        <div class="receipt-content">
-            <div class="receipt-header">
-                <h2>Recibo de Compra</h2>
-                <span class="close" onclick="PurchaseReceipt.close()">&times;</span>
-            </div>
-            <div class="receipt-body">
-                <p>ID Venta: <span id="receipt-venta-id"></span></p>
-                <p>Total: <span id="receipt-total"></span></p>
-                <p>Abogado: <span id="receipt-abogado"></span></p>
-                <p>Fecha: <span id="receipt-fecha"></span></p>
-                <p>Saldo actualizado: <span id="receipt-saldo">$0.00</span></p>
-            </div>
-            <div class="receipt-footer">
-                <button class="btn btn-danger" onclick="PurchaseReceipt.cancelarVenta()">Cancelar Venta</button>
-                <button class="btn btn-outline" onclick="PurchaseReceipt.close()">Cerrar</button>
-            </div>
+      <div class="receipt-content">
+        <div class="receipt-header"><h2>Recibo de Compra</h2><span class="close" onclick="PurchaseReceipt.close()">&times;</span></div>
+        <div class="receipt-body">
+          <p>ID Venta: <span id="receipt-venta-id"></span></p>
+          <p>Total: <span id="receipt-total"></span></p>
+          <p>Abogado: <span id="receipt-abogado"></span></p>
+          <p>Fecha: <span id="receipt-fecha"></span></p>
+          <p>Saldo actualizado: <span id="receipt-saldo">$0.00</span></p>
         </div>
+        <div class="receipt-footer">
+          <button class="btn btn-outline" onclick="PurchaseReceipt.irAFacturacion()">
+            <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6.75V3.75m0 3h3m-3 0-4.5 4.5m-4.5.75h4.5m-4.5 3h7.5M6 21h9a2.25 2.25 0 0 0 2.25-2.25v-6"/></svg></span>
+            <span>Facturar esta compra</span>
+          </button>
+          <button class="btn btn-primary" onclick="PurchaseReceipt.imprimirTicket()">
+            <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 9V4.875A1.875 1.875 0 0 1 8.625 3h6.75a1.875 1.875 0 0 1 1.875 1.875V9M6.75 18.75h10.5M6.75 14.25H5.625A1.875 1.875 0 0 1 3.75 12.375v-1.5A1.875 1.875 0 0 1 5.625 9h12.75a1.875 1.875 0 0 1 1.875 1.875v1.5a1.875 1.875 0 0 1-1.875 1.875H17.25m0 0v4.875A1.875 1.875 0 0 1 15.375 21h-6.75a1.875 1.875 0 0 1-1.875-1.875V14.25"/></svg></span>
+            <span>Imprimir Ticket</span>
+          </button>
+          <button class="btn btn-danger" onclick="PurchaseReceipt.cancelarVenta()">
+            <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9 14.394 18m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673A2.25 2.25 0 0 1 15.916 21H8.084a2.25 2.25 0 0 1-2.245-1.327L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.089-2.201a51.964 51.964 0 0 0-3.322 0c-1.179.037-2.089 1.022-2.089 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg></span>
+            <span>Cancelar Venta</span>
+          </button>
+          <button class="btn btn-outline" onclick="PurchaseReceipt.close()">
+            <span class="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></span>
+            <span>Cerrar</span>
+          </button>
+        </div>
+      </div>
     </div>
+
     <div id="receipt-overlay" class="modal-overlay" onclick="PurchaseReceipt.close()"></div>
-
-    <!-- Overlay del modal -->
     <div id="modal-overlay" class="modal-overlay" onclick="closeCartModal()"></div>
-
-    <!-- Toast Notification -->
     <div id="toast" class="toast"></div>
 
-    <!-- add version query param to bust cache during development -->
-    <script src="js/config.js?v=6"></script>
-    <script src="js/auth.js?v=6"></script>
-    <script src="js/api.js?v=6"></script>
-    <script src="js/cart.js?v=6"></script>
-    <script src="js/purchases.js?v=6"></script>
-    <script src="js/receipt.js?v=6"></script>
-    <script src="js/diagnostico.js?v=6"></script>
-    <script src="js/home.js?v=6"></script>
-</body>
+    <script src="js/notifications.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/diagnostic-logger.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/cart.js" defer></script>
+    <script src="js/purchases.js" defer></script>
+    <script src="js/receipt.js" defer></script>
+    <script src="js/home.js" defer></script>
+  </body>
 </html>

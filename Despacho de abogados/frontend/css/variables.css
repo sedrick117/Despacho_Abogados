@@ -49,6 +49,12 @@
 
     /* Transiciones */
     --transition: all 0.3s ease;
+
+    /* Iconografía (Heroicons) */
+    --icon-stroke-width: 1.8;
+    --icon-size-sm: 16px;
+    --icon-size-md: 20px;
+    --icon-size-lg: 28px;
 }
 
 /* Reset CSS */
@@ -85,6 +91,50 @@ button {
     cursor: pointer;
     border: none;
     transition: var(--transition);
+}
+
+/* Sistema global de iconos */
+.btn-icon,
+.menu-icon,
+.brand-icon,
+.cart-icon,
+.service-icon,
+.beneficio-icon,
+.contacto-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon svg,
+.menu-icon svg,
+.brand-icon svg,
+.cart-icon svg,
+.service-icon svg,
+.beneficio-icon svg,
+.contacto-icon svg {
+    stroke-width: var(--icon-stroke-width);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.btn-icon svg,
+.menu-icon svg {
+    width: var(--icon-size-sm);
+    height: var(--icon-size-sm);
+}
+
+.brand-icon svg,
+.cart-icon svg {
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+}
+
+.service-icon svg,
+.beneficio-icon svg,
+.contacto-icon svg {
+    width: var(--icon-size-lg);
+    height: var(--icon-size-lg);
 }
 
 input, textarea, select {
@@ -141,7 +191,7 @@ input, textarea, select {
 .btn-primary {
     background-color: var(--primary-color);
     color: var(--white);
-    border: 2px solid var(--accent-color);
+    border: 2px solid var(--primary-color);
     position: relative;
     overflow: hidden;
 }
@@ -159,9 +209,10 @@ input, textarea, select {
 }
 
 .btn-primary:hover {
-    background-color: #b32234;
-    transform: translateY(-2px) scale(1.03);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    background-color: #0f6ca0;
+    border-color: #0f6ca0;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(15, 108, 160, 0.25);
 }
 
 .btn-primary:hover::after {
@@ -205,7 +256,7 @@ input, textarea, select {
 }
 
 .btn-success:hover {
-    background-color: #1586c3;
+    background-color: #00b35f;
 }
 
 .btn-small {

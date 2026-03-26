@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS facturas (
+  id_factura INT AUTO_INCREMENT PRIMARY KEY,
+  id_venta INT NOT NULL,
+  id_cliente_facturacion INT NOT NULL,
+  folio VARCHAR(64) NOT NULL,
+  uuid VARCHAR(128) NULL,
+  serie VARCHAR(30) NULL,
+  facturama_id VARCHAR(100) NULL,
+  subtotal DECIMAL(12,2) NOT NULL DEFAULT 0,
+  impuestos DECIMAL(12,2) NOT NULL DEFAULT 0,
+  total DECIMAL(12,2) NOT NULL DEFAULT 0,
+  forma_pago VARCHAR(10) NULL,
+  metodo_pago VARCHAR(10) NULL,
+  uso_cfdi VARCHAR(10) NULL,
+  xml_path TEXT NULL,
+  pdf_path TEXT NULL,
+  estado ENUM('generada','timbrada','cancelada','error') NOT NULL DEFAULT 'generada',
+  fecha_emision DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_timbrado DATETIME NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_factura_venta (id_venta),
+  KEY idx_facturas_cliente (id_cliente_facturacion),
+  CONSTRAINT fk_facturas_venta FOREIGN KEY (id_venta) REFERENCES ventas(id_venta) ON DELETE CASCADE,
+  CONSTRAINT fk_facturas_cliente_facturacion FOREIGN KEY (id_cliente_facturacion) REFERENCES clientes_facturacion(id_facturacion) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS factura_detalles (
+  id_factura_detalle INT AUTO_INCREMENT PRIMARY KEY,
+  id_factura INT NOT NULL,
+  id_producto INT NULL,
+  descripcion VARCHAR(255) NOT NULL,
+  cantidad INT NOT NULL DEFAULT 1,
+  precio_unitario DECIMAL(12,2) NOT NULL DEFAULT 0,
+  importe DECIMAL(12,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_factura_detalles_factura (id_factura),
+  KEY idx_factura_detalles_producto (id_producto),
+  CONSTRAINT fk_factura_detalles_factura FOREIGN KEY (id_factura) REFERENCES facturas(id_factura) ON DELETE CASCADE,
+  CONSTRAINT fk_factura_detalles_producto FOREIGN KEY (id_producto) REFERENCES productos(id_producto) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -11,7 +11,7 @@
  * Acceso: http://localhost/7A_Concurrente/Despacho%20de%20abogados/api/admin/hash_password.php
  */
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
 // Datos del formulario
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

@@ -1,8 +1,13 @@
 
 # Playwright
 node_modules/
-/test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Diagnostic logs
+/tools/logs/*
+!/tools/logs/.gitkeep
+/.tools/.runtime/.logs/*
+!/.tools/.runtime/.logs/.gitkeep

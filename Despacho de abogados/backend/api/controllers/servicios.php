@@ -1,5 +1,5 @@
 <?php
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 // migramos a catálogo único de productos
 //require_once __DIR__ . '/../models/ServiciosModel.php';
 require_once __DIR__ . '/../models/ProductosModel.php';

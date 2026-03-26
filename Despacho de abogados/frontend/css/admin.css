@@ -11,6 +11,13 @@
     font-size: var(--font-size-lg);
 }
 
+.navbar-admin h1 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--white);
+}
+
 .navbar-admin a {
     color: var(--white);
 }
@@ -45,16 +52,24 @@
 
 .sidebar-menu a {
     display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
     padding: var(--spacing-md) var(--spacing-lg);
     color: var(--black);
     transition: var(--transition);
     border-left: 3px solid transparent;
 }
 
+.menu-icon {
+    color: currentColor;
+}
+
 .sidebar-menu a:hover {
     background-color: var(--white);
     border-left-color: var(--secondary-color);
     color: var(--secondary-color);
+    transform: translateX(2px);
 }
 
 .sidebar-menu a.active {
@@ -112,6 +127,12 @@
     border-radius: var(--border-radius-lg);
     text-align: center;
     box-shadow: var(--shadow-md);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px rgba(2, 44, 87, 0.18);
 }
 
 .stat-card h3 {

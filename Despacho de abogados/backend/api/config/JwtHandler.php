@@ -4,13 +4,28 @@
  */
 
 class JwtHandler {
-    private $secret_key = 'your-secret-key-change-this'; // CAMBIAR EN PRODUCCIÓN
+    private $secret_key = 'your-secret-key-change-this';
     private $algorithm = 'HS256';
-    private $expires_in = 86400; // 24 horas (value por defecto, puede extenderse en constructor)
+    private $expires_in = 86400;
+    private $use_persistence = false;
+    private $db = null;
 
     public function __construct() {
-        // algunos recursos (carrito) necesitan tokens más largos; 7 días por defecto
-        $this->expires_in = 604800; // 7*24*3600
+        if (!defined('JWT_SECRET_KEY')) {
+            require_once __DIR__ . '/global.php';
+        }
+
+        $this->secret_key = defined('JWT_SECRET_KEY') ? JWT_SECRET_KEY : $this->secret_key;
+        $this->algorithm = defined('JWT_ALGORITHM') ? JWT_ALGORITHM : $this->algorithm;
+        $this->expires_in = defined('JWT_EXPIRES_IN') ? JWT_EXPIRES_IN : 604800;
+        $this->use_persistence = defined('ENABLE_JWT_PERSISTENCE') ? ENABLE_JWT_PERSISTENCE : false;
+
+        if ($this->use_persistence) {
+            if (!isset($GLOBALS['conn']) || !($GLOBALS['conn'] instanceof mysqli)) {
+                require_once __DIR__ . '/conexion.php';
+            }
+            $this->db = isset($GLOBALS['conn']) && ($GLOBALS['conn'] instanceof mysqli) ? $GLOBALS['conn'] : null;
+        }
     }
 
     /**
@@ -41,7 +56,19 @@ class JwtHandler {
         $signature_encoded = $this->base64UrlEncode($signature);
 
         // Retornar JWT completo
-        return $header_encoded . '.' . $payload_encoded . '.' . $signature_encoded;
+        $token = $header_encoded . '.' . $payload_encoded . '.' . $signature_encoded;
+
+        if ($this->use_persistence && $this->db && isset($payload['id_usuario'])) {
+            $this->storeSession(
+                intval($payload['id_usuario']),
+                $token,
+                intval($payload['exp']),
+                $_SERVER['REMOTE_ADDR'] ?? null,
+                $_SERVER['HTTP_USER_AGENT'] ?? null
+            );
+        }
+
+        return $token;
     }
 
     /**
@@ -91,6 +118,28 @@ class JwtHandler {
                 ];
             }
 
+            if ($this->use_persistence && $this->db) {
+                $token_hash = hash('sha256', $token);
+
+                if ($this->isBlacklisted($token_hash)) {
+                    return [
+                        'valid' => false,
+                        'error' => 'Token revocado',
+                        'revoked' => true
+                    ];
+                }
+
+                if (!$this->existsActiveSession($token_hash)) {
+                    return [
+                        'valid' => false,
+                        'error' => 'Sesión no activa',
+                        'revoked' => true
+                    ];
+                }
+
+                $this->touchSession($token_hash);
+            }
+
             return [
                 'valid' => true,
                 'payload' => $payload
@@ -107,13 +156,12 @@ class JwtHandler {
      * Obtener token del header Authorization
      */
     public function getTokenFromHeader() {
-        $headers = getallheaders();
+        $headers = function_exists('getallheaders') ? getallheaders() : [];
+        $auth_header = $headers['Authorization'] ?? $headers['authorization'] ?? ($_SERVER['HTTP_AUTHORIZATION'] ?? null);
 
-        if (!isset($headers['Authorization'])) {
+        if (!$auth_header) {
             return null;
         }
-
-        $auth_header = $headers['Authorization'];
 
         // El formato es "Bearer <token>"
         if (preg_match('/Bearer\s+(.*)$/i', $auth_header, $matches)) {
@@ -153,6 +201,172 @@ class JwtHandler {
      */
     public function setExpiresIn($seconds) {
         $this->expires_in = $seconds;
+    }
+
+    public function revokeToken($token, $reason = 'logout') {
+        $verification = $this->verifyTokenSignature($token);
+        if (!$verification['valid']) {
+            return false;
+        }
+
+        if (!$this->use_persistence || !$this->db) {
+            return true;
+        }
+
+        $payload = $verification['payload'];
+        $id_usuario = intval($payload['id_usuario'] ?? 0);
+        if ($id_usuario <= 0) {
+            return false;
+        }
+
+        $token_hash = hash('sha256', $token);
+        $expires_at = date('Y-m-d H:i:s', intval($payload['exp'] ?? time()));
+
+        $stmt = $this->db->prepare(
+            "INSERT INTO auth_token_blacklist (id_usuario, token_hash, reason, expires_at) 
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE reason = VALUES(reason), expires_at = VALUES(expires_at)"
+        );
+
+        if (!$stmt) {
+            return false;
+        }
+
+        $stmt->bind_param("isss", $id_usuario, $token_hash, $reason, $expires_at);
+        $ok = $stmt->execute();
+        $stmt->close();
+
+        $this->deleteSession($token_hash);
+        return $ok;
+    }
+
+    private function verifyTokenSignature($token) {
+        $parts = explode('.', $token);
+        if (count($parts) !== 3) {
+            return [
+                'valid' => false,
+                'error' => 'Token inválido: formato incorrecto'
+            ];
+        }
+
+        $header_encoded = $parts[0];
+        $payload_encoded = $parts[1];
+        $signature_encoded = $parts[2];
+
+        $signature = hash_hmac(
+            'sha256',
+            $header_encoded . '.' . $payload_encoded,
+            $this->secret_key,
+            true
+        );
+        $signature_encoded_check = $this->base64UrlEncode($signature);
+
+        if ($signature_encoded !== $signature_encoded_check) {
+            return [
+                'valid' => false,
+                'error' => 'Firma inválida'
+            ];
+        }
+
+        $payload = json_decode($this->base64UrlDecode($payload_encoded), true);
+        if (!is_array($payload)) {
+            return [
+                'valid' => false,
+                'error' => 'Payload inválido'
+            ];
+        }
+
+        return [
+            'valid' => true,
+            'payload' => $payload
+        ];
+    }
+
+    private function storeSession($id_usuario, $token, $exp_unix, $ip_address = null, $user_agent = null) {
+        if (!$this->db) {
+            return;
+        }
+
+        $token_hash = hash('sha256', $token);
+        $expires_at = date('Y-m-d H:i:s', $exp_unix);
+
+        $stmt = $this->db->prepare(
+            "INSERT INTO auth_sessions (id_usuario, token_hash, expires_at, ip_address, user_agent) 
+             VALUES (?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE 
+                expires_at = VALUES(expires_at),
+                ip_address = VALUES(ip_address),
+                user_agent = VALUES(user_agent),
+                last_activity = CURRENT_TIMESTAMP"
+        );
+
+        if (!$stmt) {
+            return;
+        }
+
+        $stmt->bind_param("issss", $id_usuario, $token_hash, $expires_at, $ip_address, $user_agent);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    private function existsActiveSession($token_hash) {
+        $stmt = $this->db->prepare(
+            "SELECT 1 FROM auth_sessions WHERE token_hash = ? AND expires_at > NOW() LIMIT 1"
+        );
+
+        if (!$stmt) {
+            return false;
+        }
+
+        $stmt->bind_param("s", $token_hash);
+        $stmt->execute();
+        $exists = $stmt->get_result()->num_rows > 0;
+        $stmt->close();
+
+        return $exists;
+    }
+
+    private function isBlacklisted($token_hash) {
+        $stmt = $this->db->prepare(
+            "SELECT 1 FROM auth_token_blacklist WHERE token_hash = ? LIMIT 1"
+        );
+
+        if (!$stmt) {
+            return false;
+        }
+
+        $stmt->bind_param("s", $token_hash);
+        $stmt->execute();
+        $is_blacklisted = $stmt->get_result()->num_rows > 0;
+        $stmt->close();
+
+        return $is_blacklisted;
+    }
+
+    private function touchSession($token_hash) {
+        $stmt = $this->db->prepare(
+            "UPDATE auth_sessions SET last_activity = CURRENT_TIMESTAMP WHERE token_hash = ? LIMIT 1"
+        );
+
+        if (!$stmt) {
+            return;
+        }
+
+        $stmt->bind_param("s", $token_hash);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    private function deleteSession($token_hash) {
+        $stmt = $this->db->prepare("DELETE FROM auth_sessions WHERE token_hash = ? LIMIT 1");
+
+        if (!$stmt) {
+            return;
+        }
+
+        $stmt->bind_param("s", $token_hash);
+        $stmt->execute();
+        $stmt->close();
     }
 }
 ?>

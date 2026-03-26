@@ -3,12 +3,13 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Si ya está autenticado, redirigir a home
     if (Auth.isAuthenticated()) {
-        window.location.href = 'home.html';
+        window.location.href = CONFIG.ROUTES.HOME;
     }
 });
 
-// Cambiar entre tabs
-// Recibe el evento para poder acceder al botón que disparó el cambio
+/**
+ * Cambiar entre tabs
+ */
 function switchTab(evt, tab) {
     // Ocultar todos los tabs
     document.querySelectorAll('.auth-form').forEach(form => {
@@ -20,147 +21,243 @@ function switchTab(evt, tab) {
         btn.classList.remove('active');
     });
 
+    // Limpiar notificaciones previas
+    Notify.clearAll();
+
     // Mostrar tab seleccionado
     const targetTab = document.getElementById(tab + '-tab');
     if (targetTab) {
         targetTab.classList.add('active');
     }
 
-    // limpiar alertas y campos al cambiar
-    document.querySelectorAll('.alert').forEach(a => a.style.display = 'none');
+    // Limpiar campos al cambiar
     document.querySelectorAll('.auth-form input').forEach(i => i.value = '');
 
-    // Activar botón correspondiente, si tenemos el elemento
+    // Activar botón correspondiente
     if (evt && evt.currentTarget) {
         evt.currentTarget.classList.add('active');
     }
 }
 
-// Manejar Login
+/**
+ * Validar email
+ */
+function validateEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+/**
+ * Validar contraseña con requisitos
+ */
+function validatePassword(password) {
+    const requirements = {
+        length: password.length >= 8,
+        uppercase: /[A-Z]/.test(password),
+        lowercase: /[a-z]/.test(password),
+        number: /[0-9]/.test(password),
+        special: /[!@#$%^&*()_+\-=\[\]{};:'",.<>?/]/.test(password)
+    };
+    
+    return requirements;
+}
+
+/**
+ * Obtener mensaje de validación de contraseña
+ */
+function getPasswordValidationMessage(requirements) {
+    const messages = [];
+    
+    if (!requirements.length) messages.push('Al menos 8 caracteres');
+    if (!requirements.uppercase) messages.push('Una mayúscula');
+    if (!requirements.lowercase) messages.push('Una minúscula');
+    if (!requirements.number) messages.push('Un número');
+    if (!requirements.special) messages.push('Un símbolo especial');
+    
+    return messages.length > 0 
+        ? `La contraseña debe contener: ${messages.join(', ')}`
+        : null;
+}
+
+/**
+ * Manejar Login
+ */
 async function handleLogin(event) {
     event.preventDefault();
 
-    const email = document.getElementById('login-email').value;
+    const email = document.getElementById('login-email').value.trim();
     const password = document.getElementById('login-password').value;
-    const alertDiv = document.getElementById('login-alert');
     const submitBtn = document.getElementById('login-submit');
+
+    // Validaciones básicas
+    if (!email) {
+        Notify.warning('Por favor ingresa tu email');
+        return;
+    }
+
+    if (!validateEmail(email)) {
+        Notify.warning('Email no válido');
+        return;
+    }
+
+    if (!password) {
+        Notify.warning('Por favor ingresa tu contraseña');
+        return;
+    }
 
     // Mostrar loading
     submitBtn.disabled = true;
+    const originalText = submitBtn.textContent;
     submitBtn.textContent = 'Iniciando sesión...';
 
     const result = await Auth.login(email, password);
 
     if (result.success) {
-        // Mostrar éxito
-        alertDiv.style.display = 'none';
-        // guardar usuario inicial
+        if (window.DiagnosticLogger && typeof DiagnosticLogger.logAuth === 'function') {
+            DiagnosticLogger.logAuth('login_success_ui', {
+                email,
+                source: 'frontend/js/login.js'
+            });
+        }
+        Notify.success('Sesión iniciada correctamente');
+        
+        // Guardar usuario y saldo
         if (result.data && result.data.user) {
             Auth.setUser(result.data.user);
             Auth.updateSaldoDOM(result.data.user.saldo || 0);
         }
+        
         // Sincronizar saldo real desde BD antes de redirigir
         await Auth.syncSaldo();
+        
         setTimeout(() => {
-            window.location.href = 'home.html';
-        }, 500);
+            window.location.href = CONFIG.ROUTES.HOME;
+        }, 1000);
     } else {
-        // Mostrar error
-        alertDiv.textContent = result.error || 'Error al iniciar sesión';
-        alertDiv.style.display = 'block';
+        const errorMsg = result.error || 'Error al iniciar sesión. Intenta nuevamente.';
+        if (window.DiagnosticLogger && typeof DiagnosticLogger.logAuth === 'function') {
+            DiagnosticLogger.logAuth('login_failure_ui', {
+                email,
+                error: errorMsg,
+                source: 'frontend/js/login.js'
+            });
+        }
+        Notify.error(errorMsg);
+        
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Iniciar Sesión';
+        submitBtn.textContent = originalText;
     }
 }
 
-// Manejar Registro
+/**
+ * Manejar Registro
+ */
 async function handleRegister(event) {
     event.preventDefault();
 
-    const nombre = document.getElementById('registro-nombre').value;
-    const email = document.getElementById('registro-email').value;
+    const nombre = document.getElementById('registro-nombre').value.trim();
+    const email = document.getElementById('registro-email').value.trim();
     const password = document.getElementById('registro-password').value;
     const confirm = document.getElementById('registro-confirm').value;
-    const telefono = document.getElementById('registro-telefono').value;
-    const alertDiv = document.getElementById('registro-alert');
+    const telefono = document.getElementById('registro-telefono').value.trim();
     const submitBtn = document.getElementById('registro-submit');
-    const saldo = parseFloat(document.getElementById('registro-saldo').value);
+    
+    // Intentar parsear saldo, por defecto 0
+    let saldo = 0;
+    const saldoInput = document.getElementById('registro-saldo');
+    if (saldoInput) {
+        const saldoValue = parseFloat(saldoInput.value);
+        saldo = isNaN(saldoValue) ? 0 : saldoValue;
+    }
 
     // Validaciones
+    if (!nombre) {
+        Notify.warning('Por favor ingresa tu nombre');
+        return;
+    }
+
     if (nombre.length < 3) {
-        alertDiv.textContent = 'El nombre debe tener al menos 3 caracteres';
-        alertDiv.style.display = 'block';
+        Notify.warning('El nombre debe tener al menos 3 caracteres');
         return;
     }
 
-    // Validar formato de email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-        alertDiv.textContent = 'Email no válido';
-        alertDiv.style.display = 'block';
+    if (!email) {
+        Notify.warning('Por favor ingresa tu email');
         return;
     }
 
-    // Validar contraseña
-    if (password.length < 8) {
-        alertDiv.textContent = 'La contraseña debe tener al menos 8 caracteres';
-        alertDiv.style.display = 'block';
+    if (!validateEmail(email)) {
+        Notify.warning('Email no válido');
         return;
     }
 
-    if (!/[A-Z]/.test(password)) {
-        alertDiv.textContent = 'La contraseña debe contener mayúsculas';
-        alertDiv.style.display = 'block';
+    if (!password) {
+        Notify.warning('Por favor ingresa una contraseña');
         return;
     }
 
-    if (!/[a-z]/.test(password)) {
-        alertDiv.textContent = 'La contraseña debe contener minúsculas';
-        alertDiv.style.display = 'block';
-        return;
-    }
-
-    if (!/[0-9]/.test(password)) {
-        alertDiv.textContent = 'La contraseña debe contener números';
-        alertDiv.style.display = 'block';
-        return;
-    }
-
-    if (!/[!@#$%^&*()_+\-=\[\]{};:'",.<>?/]/.test(password)) {
-        alertDiv.textContent = 'La contraseña debe contener un símbolo especial';
-        alertDiv.style.display = 'block';
+    // Validar requisitos de contraseña
+    const passwordReqs = validatePassword(password);
+    const passwordError = getPasswordValidationMessage(passwordReqs);
+    
+    if (passwordError) {
+        Notify.warning(passwordError);
         return;
     }
 
     if (password !== confirm) {
-        alertDiv.textContent = 'Las contraseñas no coinciden';
-        alertDiv.style.display = 'block';
+        Notify.warning('Las contraseñas no coinciden');
+        return;
+    }
+
+    if (saldo < 0) {
+        Notify.warning('El saldo inicial debe ser mayor o igual a 0');
         return;
     }
 
     // Mostrar loading
     submitBtn.disabled = true;
+    const originalText = submitBtn.textContent;
     submitBtn.textContent = 'Registrando...';
 
     const result = await Auth.register(nombre, email, password, telefono, saldo);
 
     if (result.success) {
-        // Mostrar éxito
-        alertDiv.style.display = 'none';
+        if (window.DiagnosticLogger && typeof DiagnosticLogger.logAuth === 'function') {
+            DiagnosticLogger.logAuth('register_success_ui', {
+                email,
+                source: 'frontend/js/login.js'
+            });
+        }
+        Notify.success('Cuenta creada correctamente. Iniciando sesión...');
+        
         if (result.data && result.data.user) {
             Auth.setUser(result.data.user);
             Auth.updateSaldoDOM(result.data.user.saldo || 0);
         }
+        
         // Sincronizar saldo real desde BD antes de redirigir
         await Auth.syncSaldo();
+        
         setTimeout(() => {
-            window.location.href = 'home.html';
-        }, 500);
+            window.location.href = CONFIG.ROUTES.HOME;
+        }, 1500);
     } else {
-        // Mostrar error
-        alertDiv.textContent = result.error || 'Error al registrarse';
-        alertDiv.style.display = 'block';
+        const errorMsg = result.error || 'Error al crear la cuenta. Intenta nuevamente.';
+        if (window.DiagnosticLogger && typeof DiagnosticLogger.logAuth === 'function') {
+            DiagnosticLogger.logAuth('register_failure_ui', {
+                email,
+                error: errorMsg,
+                source: 'frontend/js/login.js'
+            });
+        }
+        Notify.error(errorMsg);
+        
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Registrarse';
+        submitBtn.textContent = originalText;
     }
 }
+
+window.switchTab = switchTab;
+window.handleLogin = handleLogin;
+window.handleRegister = handleRegister;

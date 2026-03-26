@@ -89,14 +89,57 @@
 .nav-right {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1rem;
     margin-left: auto;
+}
+
+.facturar-quick-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    box-shadow: 0 6px 12px rgba(15, 108, 160, 0.2);
+}
+
+.facturar-quick-link .btn-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+.facturar-quick-link:hover {
+    transform: translateY(-1px);
 }
 
 /* Botones en nav-right más grandes para mejor visibilidad del saldo e icono */
 .nav-right .btn {
     padding: 0.65rem 1.25rem;
     font-size: 0.95rem;
+}
+
+.user-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.saldo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.saldo-coin {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.user-saldo-badge {
+    margin-left: 0;
+    color: #4CAF50;
+    font-weight: bold;
 }
 
 /* contenedor del carrito manteniendo formato, otras propiedades agregadas más abajo */
@@ -121,13 +164,38 @@
 .cart-widget {
     position: relative;
     cursor: pointer;
-    font-size: 1.5rem;
     transition: transform 0.3s ease;
 }
 
+.cart-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    background: rgba(255,255,255,0.12);
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+}
+
+.cart-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
 .cart-widget:hover {
-    /* eliminamos el escalado para que los descendientes posicionados
-       fijo (como .purchases-menu) no se vean afectados por la transformación */
+    transform: none;
 }
 
 /* animar solamente el icono del carrito en lugar de todo el widget */
@@ -671,6 +739,12 @@
     .nav-right {
         gap: 1rem;
         width: 100%;
+        justify-content: flex-end;
+    }
+
+    .facturar-quick-link {
+        padding: 0.45rem 0.7rem;
+        font-size: 0.82rem;
     }
 
     .cart-sidebar {
@@ -973,6 +1047,8 @@
     transition: all 0.3s ease;
     max-width: 500px;
     width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
 }
 
 .receipt-modal.active {
@@ -1014,6 +1090,24 @@
     margin-bottom: var(--spacing-xl);
 }
 
+.receipt-body p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin: 0 0 var(--spacing-sm);
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1f2937;
+}
+
+.receipt-body p span {
+    font-weight: 600;
+    color: #0b5f8e;
+}
+
 .receipt-section {
     background-color: var(--light-bg);
     padding: var(--spacing-lg);
@@ -1032,13 +1126,18 @@
 }
 
 .receipt-footer {
-    display: flex;
-    gap: var(--spacing-md);
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-sm);
 }
 
 .receipt-footer .btn {
-    flex: 1;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    white-space: nowrap;
 }
 /* Sales History Modal Styles */
 .sales-modal {
@@ -1304,16 +1403,86 @@
     font-size: 12px;
 }
 
+.purchases-actions .btn-facturar {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    color: #fff;
+    border: 1px solid #0284c7;
+    box-shadow: 0 4px 10px rgba(2,132,199,0.25);
+}
+
+.purchases-actions .btn-facturar:hover {
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+}
+
 #purchases-btn {
     position: relative;
-    font-size: 1.2rem;
     padding: 0.4rem 0.6rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.25rem;
 }
 
 #purchases-btn:hover {
     background-color: var(--primary-hover);
     color: var(--white);
+}
+
+/* ====== Ajustes de posicionamiento y capas (fixes) ====== */
+.purchases-menu {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 1100;
+}
+
+.purchases-dropdown {
+    z-index: 1150;
+}
+
+.cart-sidebar {
+    top: 0;
+    height: 100vh;
+    z-index: 2100;
+}
+
+.modal-overlay {
+    z-index: 2200;
+}
+
+.modal.active {
+    z-index: 2250;
+}
+
+.receipt-modal,
+.sales-modal {
+    z-index: 2300;
+}
+
+.toast {
+    z-index: 2400;
+}
+
+.receipt-footer {
+    flex-wrap: wrap;
+}
+
+.receipt-footer .btn {
+    min-width: 140px;
+}
+
+@media (max-width: 768px) {
+    .receipt-content {
+        padding: var(--spacing-lg);
+    }
+
+    .receipt-footer {
+        grid-template-columns: 1fr;
+    }
+
+    .receipt-footer .btn {
+        width: 100%;
+        min-width: 0;
+        white-space: normal;
+    }
 }

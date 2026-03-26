@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Verificar autenticación
     if (!Auth.isAuthenticated()) {
-        window.location.href = 'login.html';
+        window.location.href = CONFIG.ROUTES.LOGIN;
         return;
     }
 
@@ -140,7 +140,11 @@ async function consultarAbogado(idAbogado) {
     // si ya hay servicios en el carrito y el abogado es diferente, avisar
     const cart = Cart.getLocalCart();
     if (cart.items && cart.items.length > 0 && cart.id_abogado && cart.id_abogado != idAbogado) {
-        const ok = confirm('Tu carrito contiene servicios con otro abogado.\n¿Deseas vaciar el carrito y cambiar de abogado?');
+        const ok = await Notify.confirm('Tu carrito contiene servicios con otro abogado. ¿Deseas vaciarlo para cambiar?', {
+            title: 'Cambiar abogado',
+            confirmText: 'Sí, vaciar carrito',
+            cancelText: 'No cambiar'
+        });
         if (!ok) return;
         await Cart.clearCart();
         updateCartUI();
@@ -328,12 +332,18 @@ async function removeFromCart(itemId, tipo='servicio') {
 }
 
 async function clearCart() {
-    if (confirm('¿Estás seguro de que deseas vaciar el carrito?')) {
-        const result = await Cart.clearCart();
-        if (result.success) {
-            showToast('Carrito vaciado', 'success');
-            updateCartUI();
-        }
+    const ok = await Notify.confirm('¿Estás seguro de que deseas vaciar el carrito?', {
+        title: 'Vaciar carrito',
+        confirmText: 'Vaciar',
+        cancelText: 'Cancelar'
+    });
+
+    if (!ok) return;
+
+    const result = await Cart.clearCart();
+    if (result.success) {
+        showToast('Carrito vaciado', 'success');
+        updateCartUI();
     }
 }
 
@@ -345,7 +355,13 @@ async function checkout() {
     }
 
     const amount = parseFloat(Cart.getTotal()).toFixed(2);
-    if (!confirm(`¿Deseas procesar la compra por $${amount}?`)) return;
+    const confirmCheckout = await Notify.confirm(`¿Deseas procesar la compra por $${amount}?`, {
+        title: 'Confirmar compra',
+        confirmText: 'Procesar compra',
+        cancelText: 'Revisar carrito'
+    });
+
+    if (!confirmCheckout) return;
 
     console.log('[Home] Iniciando checkout con total:', amount);
     const result = await Cart.checkout();
@@ -419,16 +435,22 @@ function toggleUserMenu() {
 function goToAdmin() {
     const user = Auth.getUser();
     if (user.rol === 'admin') {
-        window.location.href = 'admin.html';
+        window.location.href = CONFIG.ROUTES.ADMIN;
     } else {
         showToast('Solo los administradores pueden acceder', 'error');
     }
 }
 
-function logout() {
-    if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
-        Auth.logout();
-    }
+async function logout() {
+    const ok = await Notify.confirm('¿Deseas cerrar sesión?', {
+        title: 'Cerrar sesión',
+        confirmText: 'Cerrar sesión',
+        cancelText: 'Permanecer'
+    });
+
+    if (!ok) return;
+
+    Auth.logout();
 }
 
 // UTILIDADES

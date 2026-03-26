@@ -1,31 +1,24 @@
 <?php
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__ . '/../lib/DiagnosticLogger.php';
+
+if (empty($_SERVER['REQUEST_ID'])) {
+    $_SERVER['REQUEST_ID'] = $_SERVER['HTTP_X_REQUEST_ID'] ?? ('req_' . bin2hex(random_bytes(6)) . '_' . time());
+}
+header('X-Request-ID: ' . $_SERVER['REQUEST_ID']);
+
+DiagnosticLogger::boot('controllers/ventas.php');
+DiagnosticLogger::logRequestStart();
 
 try {
     require_once __DIR__ . '/../models/VentasModel.php';
-    require_once __DIR__ . '/../config/JwtHandler.php';
+    require_once __DIR__ . '/../middleware/AuthMiddleware.php';
 
-    $jwt = new JwtHandler();
     $model = new VentasModel();
     $method = $_SERVER['REQUEST_METHOD'];
     $data = json_decode(file_get_contents('php://input'), true);
 
-    // Verificar autenticación JWT
-    $token = $jwt->getTokenFromHeader();
-    if (!$token) {
-        http_response_code(401);
-        echo json_encode(['error' => 'Token no proporcionado']);
-        exit;
-    }
-
-    $token_result = $jwt->verifyToken($token);
-    if (!$token_result['valid']) {
-        http_response_code(401);
-        echo json_encode(['error' => 'Token inválido o expirado']);
-        exit;
-    }
-
-    $id_usuario = $token_result['payload']['id_usuario'];
+    $id_usuario = AuthMiddleware::requireAuthUserId();
 
 if ($method === 'GET') {
     if (isset($_GET['id'])) {
@@ -54,6 +47,10 @@ if ($method === 'GET') {
 } else if ($method === 'POST') {
     if (!$data) {
         http_response_code(400);
+        DiagnosticLogger::logHttpResult(400, 'POST ventas sin payload', [
+            'suggested_solution' => 'Enviar body JSON válido con datos de venta.',
+            'review_files' => ['frontend/js/cart.js', 'backend/api/controllers/ventas.php']
+        ]);
         echo json_encode(['error' => 'Datos inválidos']);
         exit;
     }
@@ -81,11 +78,23 @@ if ($method === 'GET') {
 
                 if (!$id_cliente || !$id_abogado || empty($servicios)) {
                     http_response_code(400);
+                    DiagnosticLogger::logHttpResult(400, 'Crear venta con datos incompletos', [
+                        'action' => 'crear',
+                        'id_cliente' => $id_cliente,
+                        'id_abogado' => $id_abogado,
+                        'suggested_solution' => 'Enviar id_cliente, id_abogado y lista de servicios/productos.',
+                        'review_files' => ['frontend/js/cart.js', 'backend/api/controllers/ventas.php']
+                    ]);
                     echo json_encode(['error' => 'Datos requeridos']);
                     break;
                 }
 
                 $res = $model->create($id_cliente, $id_abogado, $id_metodo_pago, $servicios);
+                DiagnosticLogger::logHttpResult((int)$res['code'], 'Resultado crear venta', [
+                    'action' => 'crear',
+                    'success' => (bool)($res['success'] ?? false),
+                    'review_files' => ['backend/api/models/VentasModel.php', 'backend/api/controllers/ventas.php']
+                ]);
                 http_response_code($res['code']);
                 
                 // Si la venta se creó exitosamente, obtener el saldo actualizado
@@ -106,6 +115,11 @@ if ($method === 'GET') {
 
                 if (!$id_venta) {
                     http_response_code(400);
+                    DiagnosticLogger::logHttpResult(400, 'Pagar venta sin id_venta', [
+                        'action' => 'pagar',
+                        'suggested_solution' => 'Enviar id_venta en body JSON.',
+                        'review_files' => ['frontend/js/cart.js', 'backend/api/controllers/ventas.php']
+                    ]);
                     echo json_encode(['error' => 'ID de venta requerido']);
                     break;
                 }
@@ -120,6 +134,11 @@ if ($method === 'GET') {
 
                 if (!$id_venta) {
                     http_response_code(400);
+                    DiagnosticLogger::logHttpResult(400, 'Cancelar venta sin id_venta', [
+                        'action' => 'cancelar',
+                        'suggested_solution' => 'Enviar id_venta en body JSON.',
+                        'review_files' => ['frontend/js/receipt.js', 'backend/api/controllers/ventas.php']
+                    ]);
                     echo json_encode(['error' => 'ID de venta requerido']);
                     break;
                 }
@@ -153,6 +172,10 @@ if ($method === 'GET') {
 $model->close();
 
 } catch (Exception $e) {
+    DiagnosticLogger::logException($e, 'controllers/ventas.php', [
+        'suggested_solution' => 'Revisar modelo de ventas, consultas SQL y datos de entrada del checkout.',
+        'review_files' => ['backend/api/models/VentasModel.php', 'backend/api/controllers/ventas.php']
+    ]);
     http_response_code(500);
     echo json_encode([
         'error' => 'Error interno del servidor',
@@ -161,6 +184,10 @@ $model->close();
         'line' => $e->getLine()
     ]);
 } catch (Throwable $t) {
+    DiagnosticLogger::logException($t, 'controllers/ventas.php', [
+        'suggested_solution' => 'Corregir error fatal en flujo de ventas/cancelación.',
+        'review_files' => ['backend/api/controllers/ventas.php', 'backend/api/models/VentasModel.php']
+    ]);
     http_response_code(500);
     echo json_encode([
         'error' => 'Error fatal',

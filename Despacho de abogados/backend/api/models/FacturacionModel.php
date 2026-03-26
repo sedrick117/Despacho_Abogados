@@ -5,42 +5,46 @@ class FacturacionModel {
     private $conn;
 
     public function __construct() {
-        $this->conn = new mysqli(DB_HOST, DB_USERNAME, DB_PASSWORD, DB_NAME);
-        $this->conn->set_charset(DB_ENCODE);
+        $this->conn = Conexion::conectar();
     }
 
     /**
      * Obtener datos de facturación de un usuario
      */
     public function getByUsuario($id_usuario) {
-        $stmt = $this->conn->prepare("
-            SELECT * FROM clientes_facturacion 
-            WHERE id_usuario = ?
-        ");
-        $stmt->bind_param("i", $id_usuario);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        $data = $result->fetch_assoc();
+        try {
+            $stmt = $this->conn->prepare("
+                SELECT * FROM clientes_facturacion 
+                WHERE id_usuario = ?
+            ");
+            $stmt->execute([$id_usuario]);
+            $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return $data 
-            ? ['success' => true, 'data' => $data, 'code' => 200]
-            : ['success' => false, 'error' => 'Datos de facturación no encontrados', 'code' => 404];
+            return $data 
+                ? ['success' => true, 'data' => $data, 'code' => 200]
+                : ['success' => false, 'error' => 'Datos de facturación no encontrados', 'code' => 404];
+        } catch (PDOException $e) {
+            return ['success' => false, 'error' => 'Error en consulta: ' . $e->getMessage(), 'code' => 500];
+        }
     }
 
     /**
      * Crear o actualizar datos de facturación
      */
     public function guardar($id_usuario, $datos) {
-        // Verificar si ya existe registro
-        $stmt = $this->conn->prepare("SELECT id_facturacion FROM clientes_facturacion WHERE id_usuario = ?");
-        $stmt->bind_param("i", $id_usuario);
-        $stmt->execute();
-        $existe = $stmt->get_result()->fetch_assoc();
+        try {
+            // Verificar si ya existe registro
+            $stmt = $this->conn->prepare("SELECT id_facturacion FROM clientes_facturacion WHERE id_usuario = ?");
+            $stmt->execute([$id_usuario]);
+            $existe = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($existe) {
-            return $this->actualizar($existe['id_facturacion'], $datos);
-        } else {
-            return $this->crear($id_usuario, $datos);
+            if ($existe) {
+                return $this->actualizar($existe['id_facturacion'], $datos);
+            } else {
+                return $this->crear($id_usuario, $datos);
+            }
+        } catch (PDOException $e) {
+            return ['success' => false, 'error' => 'Error al verificar existencia: ' . $e->getMessage(), 'code' => 500];
         }
     }
 
@@ -48,44 +52,43 @@ class FacturacionModel {
      * Crear nuevos datos de facturación
      */
     private function crear($id_usuario, $datos) {
-        $stmt = $this->conn->prepare("
-            INSERT INTO clientes_facturacion (
-                id_usuario, rfc, razon_social, correo, telefono,
-                calle, numero_ext, numero_int, colonia, municipio,
-                estado, pais, cp, regimen, uso_cfdi
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ");
+        try {
+            $stmt = $this->conn->prepare("
+                INSERT INTO clientes_facturacion (
+                    id_usuario, rfc, razon_social, correo, telefono,
+                    calle, numero_ext, numero_int, colonia, municipio,
+                    estado, pais, cp, regimen, uso_cfdi
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ");
 
-        $stmt->bind_param(
-            "isssssssssssss",
-            $id_usuario,
-            $datos['rfc'] ?? null,
-            $datos['razon_social'] ?? null,
-            $datos['correo'] ?? null,
-            $datos['telefono'] ?? null,
-            $datos['calle'] ?? null,
-            $datos['numero_ext'] ?? null,
-            $datos['numero_int'] ?? null,
-            $datos['colonia'] ?? null,
-            $datos['municipio'] ?? null,
-            $datos['estado'] ?? null,
-            $datos['pais'] ?? 'México',
-            $datos['cp'] ?? null,
-            $datos['regimen'] ?? 'Régimen General',
-            $datos['uso_cfdi'] ?? 'G03'
-        );
+            $stmt->execute([
+                $id_usuario,
+                $datos['rfc'] ?? null,
+                $datos['razon_social'] ?? null,
+                $datos['correo'] ?? null,
+                $datos['telefono'] ?? null,
+                $datos['calle'] ?? null,
+                $datos['numero_ext'] ?? null,
+                $datos['numero_int'] ?? null,
+                $datos['colonia'] ?? null,
+                $datos['municipio'] ?? null,
+                $datos['estado'] ?? null,
+                $datos['pais'] ?? 'México',
+                $datos['cp'] ?? null,
+                $datos['regimen'] ?? 'Régimen General',
+                $datos['uso_cfdi'] ?? 'G03'
+            ]);
 
-        if ($stmt->execute()) {
             return [
                 'success' => true,
                 'message' => 'Datos de facturación guardados exitosamente',
-                'data' => ['id_facturacion' => $this->conn->insert_id],
+                'data' => ['id_facturacion' => $this->conn->lastInsertId()],
                 'code' => 201
             ];
-        } else {
+        } catch (PDOException $e) {
             return [
                 'success' => false,
-                'error' => 'Error al guardar datos de facturación: ' . $stmt->error,
+                'error' => 'Error al guardar datos de facturación: ' . $e->getMessage(),
                 'code' => 500
             ];
         }
@@ -95,44 +98,40 @@ class FacturacionModel {
      * Actualizar datos de facturación existentes
      */
     private function actualizar($id_facturacion, $datos) {
-        $campos = [];
-        $valores = [];
-        $tipos = '';
+        try {
+            $campos = [];
+            $valores = [];
 
-        foreach ($datos as $campo => $valor) {
-            if ($campo !== 'id_usuario') {
-                $campos[] = "$campo = ?";
-                $valores[] = $valor;
-                $tipos .= 's';
+            foreach ($datos as $campo => $valor) {
+                if ($campo !== 'id_usuario' && $campo !== 'id_facturacion') {
+                    $campos[] = "$campo = ?";
+                    $valores[] = $valor;
+                }
             }
-        }
 
-        if (empty($campos)) {
-            return [
-                'success' => false,
-                'error' => 'No hay datos para actualizar',
-                'code' => 400
-            ];
-        }
+            if (empty($campos)) {
+                return [
+                    'success' => false,
+                    'error' => 'No hay datos para actualizar',
+                    'code' => 400
+                ];
+            }
 
-        $query = "UPDATE clientes_facturacion SET " . implode(', ', $campos) . " WHERE id_facturacion = ?";
-        $stmt = $this->conn->prepare($query);
+            $query = "UPDATE clientes_facturacion SET " . implode(', ', $campos) . " WHERE id_facturacion = ?";
+            $stmt = $this->conn->prepare($query);
 
-        $valores[] = $id_facturacion;
-        $tipos .= 'i';
+            $valores[] = $id_facturacion;
+            $stmt->execute($valores);
 
-        $stmt->bind_param($tipos, ...$valores);
-
-        if ($stmt->execute()) {
             return [
                 'success' => true,
                 'message' => 'Datos de facturación actualizados exitosamente',
                 'code' => 200
             ];
-        } else {
+        } catch (PDOException $e) {
             return [
                 'success' => false,
-                'error' => 'Error al actualizar datos: ' . $stmt->error,
+                'error' => 'Error al actualizar datos: ' . $e->getMessage(),
                 'code' => 500
             ];
         }
@@ -142,40 +141,45 @@ class FacturacionModel {
      * Obtener todos los registros de facturación (admin)
      */
     public function getAll() {
-        $result = $this->conn->query("
-            SELECT cf.*, u.nombre, u.email 
-            FROM clientes_facturacion cf
-            JOIN usuarios u ON cf.id_usuario = u.id_usuario
-            ORDER BY cf.razon_social
-        ");
+        try {
+            $stmt = $this->conn->query("
+                SELECT cf.*, u.nombre, u.email 
+                FROM clientes_facturacion cf
+                JOIN usuarios u ON cf.id_usuario = u.id_usuario
+                ORDER BY cf.razon_social
+            ");
 
-        return $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+            return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+        } catch (PDOException $e) {
+            error_log('Error en FacturacionModel::getAll: ' . $e->getMessage());
+            return [];
+        }
     }
 
     /**
      * Eliminar datos de facturación
      */
     public function eliminar($id_facturacion) {
-        $stmt = $this->conn->prepare("DELETE FROM clientes_facturacion WHERE id_facturacion = ?");
-        $stmt->bind_param("i", $id_facturacion);
+        try {
+            $stmt = $this->conn->prepare("DELETE FROM clientes_facturacion WHERE id_facturacion = ?");
+            $stmt->execute([$id_facturacion]);
 
-        if ($stmt->execute()) {
             return [
                 'success' => true,
                 'message' => 'Datos de facturación eliminados',
                 'code' => 200
             ];
-        } else {
+        } catch (PDOException $e) {
             return [
                 'success' => false,
-                'error' => 'Error al eliminar',
+                'error' => 'Error al eliminar: ' . $e->getMessage(),
                 'code' => 500
             ];
         }
     }
 
     public function close() {
-        $this->conn->close();
+        $this->conn = null;
     }
 }
 ?>

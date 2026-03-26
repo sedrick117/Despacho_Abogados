@@ -1,163 +1,160 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acceder - Despacho de Abogados</title>
-    <link rel="stylesheet" href="css/variables.css">
-    <link rel="stylesheet" href="css/login.css">
-</head>
-<body>
-    <!-- Navbar simple -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acceder - Despacho Legal</title>
+    <link rel="stylesheet" href="css/notifications.css" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/login.css" />
+  </head>
+  <body>
     <nav class="navbar-simple">
-        <div class="container">
-            <h1><a href="index.html">Despacho Legal</a></h1>
-        </div>
+      <div class="container">
+        <h1><a href="index.html">Despacho Legal</a></h1>
+      </div>
     </nav>
 
     <div class="container login-container">
-        <div class="auth-wrapper">
-            <!-- Tab Navigation -->
-            <div class="auth-tabs">
-                <button class="tab-btn active" onclick="switchTab(event,'login')">Iniciar Sesión</button>
-                <button class="tab-btn" onclick="switchTab(event,'registro')">Registrarse</button>
-            </div>
-
-            <!-- Login Form -->
-            <div id="login-tab" class="auth-form active">
-                <h2>Bienvenido</h2>
-                <p class="form-subtitle">Accede a tu cuenta para continuar</p>
-
-                <div id="login-alert" class="alert alert-danger" style="display: none;"></div>
-
-                <form id="login-form" onsubmit="handleLogin(event)">
-                    <div class="form-group">
-                        <label for="login-email" class="form-label">Email</label>
-                        <input type="email" id="login-email" name="email" class="form-input" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="login-password" class="form-label">Contraseña</label>
-                        <input type="password" id="login-password" name="password" class="form-input" required>
-                    </div>
-
-                    <div class="form-group remember-me">
-                        <input type="checkbox" id="remember" name="remember">
-                        <label for="remember">Recuérdame</label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-large btn-full" id="login-submit">
-                        Iniciar Sesión
-                    </button>
-                </form>
-
-                <p class="form-footer">
-                    ¿No tienes cuenta? <a href="#" onclick="switchTab(event,'registro')">Regístrate aquí</a>
-                </p>
-            </div>
-
-            <!-- Register Form -->
-            <div id="registro-tab" class="auth-form">
-                <h2>Crear Cuenta</h2>
-                <p class="form-subtitle">Únete a nuestro despacho como cliente</p>
-
-                <div id="registro-alert" class="alert alert-danger" style="display: none;"></div>
-
-                <form id="registro-form" onsubmit="handleRegister(event)">
-                                        <div class="form-group">
-                                            <label for="registro-saldo" class="form-label">Saldo inicial</label>
-                                            <input type="number" id="registro-saldo" name="saldo" class="form-input" min="0" step="0.01" required>
-                                            <small class="form-help">Elige con cuánto saldo quieres iniciar</small>
-                                        </div>
-                    <div class="form-group">
-                        <label for="registro-nombre" class="form-label">Nombre Completo</label>
-                        <input type="text" id="registro-nombre" name="nombre" class="form-input" required>
-                        <small class="form-help">Mínimo 3 caracteres</small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="registro-email" class="form-label">Email</label>
-                        <input type="email" id="registro-email" name="email" class="form-input" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="registro-telefono" class="form-label">Teléfono</label>
-                        <input type="tel" id="registro-telefono" name="telefono" class="form-input" placeholder="Opcional">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="registro-password" class="form-label">Contraseña</label>
-                        <input type="password" id="registro-password" name="password" class="form-input" required>
-                        <small class="form-help">
-                            Mínimo 8 caracteres, mayúscula, número y símbolo especial
-                        </small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="registro-confirm" class="form-label">Confirmar Contraseña</label>
-                        <input type="password" id="registro-confirm" name="confirm" class="form-input" required>
-                    </div>
-
-                    <div class="form-group role-selector">
-                        <label class="form-label">¿Eres?</label>
-                        <div class="radio-group">
-                            <label class="radio-label">
-                                <input type="radio" name="rol" value="cliente" checked>
-                                <span>Cliente</span>
-                            </label>
-                            <label class="radio-label">
-                                <input type="radio" name="rol" value="abogado" disabled>
-                                <span>Abogado (Solo admin puede crear)</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="checkbox-label">
-                            <input type="checkbox" name="terminos" required>
-                            <span>Acepto los términos y condiciones</span>
-                        </label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-large btn-full" id="registro-submit">
-                        Registrarse
-                    </button>
-                </form>
-
-                <p class="form-footer">
-                    ¿Ya tienes cuenta? <a href="#" onclick="switchTab(event,'login')">Inicia sesión aquí</a>
-                </p>
-            </div>
+      <div class="auth-wrapper">
+        <div class="auth-tabs">
+          <button class="tab-btn active" onclick="switchTab(event,'login')">Iniciar Sesión</button>
+          <button class="tab-btn" onclick="switchTab(event,'registro')">Registrarse</button>
         </div>
 
-        <!-- Right Side - Info -->
-        <div class="auth-info">
-            <div class="info-card">
-                <h3>¿Por qué elegirnos?</h3>
-                <ul>
-                    <li>✓ Abogados certificados y con experiencia</li>
-                    <li>✓ Atención 24/7 a tus consultas</li>
-                    <li>✓ Precios transparentes y competitivos</li>
-                    <li>✓ Plataforma segura y confiable</li>
-                    <li>✓ Resultados garantizados</li>
-                </ul>
+        <div id="login-tab" class="auth-form active">
+          <h2>Bienvenido</h2>
+          <p class="form-subtitle">Accede a tu cuenta para continuar</p>
+
+          <div id="login-alert" class="alert alert-danger" style="display: none;"></div>
+
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label for="login-email" class="form-label">Email</label>
+              <input type="email" id="login-email" name="email" class="form-input" required>
             </div>
 
-            <div class="info-card">
-                <h3>Proceso Simple</h3>
-                <ol>
-                    <li>Crea tu cuenta</li>
-                    <li>Elige un abogado o servicio</li>
-                    <li>Realiza tu consulta</li>
-                    <li>Recibe orientación profesional</li>
-                </ol>
+            <div class="form-group">
+              <label for="login-password" class="form-label">Contraseña</label>
+              <input type="password" id="login-password" name="password" class="form-input" required>
             </div>
+
+            <div class="form-group remember-me">
+              <input type="checkbox" id="remember" name="remember">
+              <label for="remember">Recuérdame</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large btn-full" id="login-submit">
+              Iniciar Sesión
+            </button>
+          </form>
+
+          <p class="form-footer">
+            ¿No tienes cuenta? <a href="#" onclick="switchTab(event,'registro')">Regístrate aquí</a>
+          </p>
         </div>
+
+        <div id="registro-tab" class="auth-form">
+          <h2>Crear Cuenta</h2>
+          <p class="form-subtitle">Únete a nuestro despacho como cliente</p>
+
+          <div id="registro-alert" class="alert alert-danger" style="display: none;"></div>
+
+          <form id="registro-form" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label for="registro-saldo" class="form-label">Saldo inicial</label>
+              <input type="number" id="registro-saldo" name="saldo" class="form-input" min="0" step="0.01" required>
+              <small class="form-help">Elige con cuánto saldo quieres iniciar</small>
+            </div>
+            <div class="form-group">
+              <label for="registro-nombre" class="form-label">Nombre Completo</label>
+              <input type="text" id="registro-nombre" name="nombre" class="form-input" required>
+              <small class="form-help">Mínimo 3 caracteres</small>
+            </div>
+
+            <div class="form-group">
+              <label for="registro-email" class="form-label">Email</label>
+              <input type="email" id="registro-email" name="email" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label for="registro-telefono" class="form-label">Teléfono</label>
+              <input type="tel" id="registro-telefono" name="telefono" class="form-input" placeholder="Opcional">
+            </div>
+
+            <div class="form-group">
+              <label for="registro-password" class="form-label">Contraseña</label>
+              <input type="password" id="registro-password" name="password" class="form-input" required>
+              <small class="form-help">
+                Mínimo 8 caracteres, mayúscula, número y símbolo especial
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="registro-confirm" class="form-label">Confirmar Contraseña</label>
+              <input type="password" id="registro-confirm" name="confirm" class="form-input" required>
+            </div>
+
+            <div class="form-group role-selector">
+              <label class="form-label">¿Eres?</label>
+              <div class="radio-group">
+                <label class="radio-label">
+                  <input type="radio" name="rol" value="cliente" checked>
+                  <span>Cliente</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="rol" value="abogado" disabled>
+                  <span>Abogado (Solo admin puede crear)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" name="terminos" required>
+                <span>Acepto los términos y condiciones</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large btn-full" id="registro-submit">
+              Registrarse
+            </button>
+          </form>
+
+          <p class="form-footer">
+            ¿Ya tienes cuenta? <a href="#" onclick="switchTab(event,'login')">Inicia sesión aquí</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="auth-info">
+        <div class="info-card">
+          <h3>Ventajas de la plataforma</h3>
+          <ul>
+            <li>Abogados certificados y con experiencia</li>
+            <li>Atención rápida a tus consultas</li>
+            <li>Precios transparentes y competitivos</li>
+            <li>Plataforma segura y confiable</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3>Proceso Simple</h3>
+          <ol>
+            <li>Crea tu cuenta</li>
+            <li>Elige abogado o servicio</li>
+            <li>Realiza tu consulta</li>
+            <li>Recibe orientación profesional</li>
+          </ol>
+        </div>
+      </div>
     </div>
 
-    <script src="js/config.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/login.js"></script>
-</body>
+    <script src="js/notifications.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/diagnostic-logger.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/login.js" defer></script>
+  </body>
 </html>

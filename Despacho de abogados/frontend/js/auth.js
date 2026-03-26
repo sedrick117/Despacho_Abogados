@@ -2,6 +2,7 @@
 const Auth = (() => {
     const TOKEN_KEY = CONFIG.STORAGE.TOKEN_KEY;
     const USER_KEY = CONFIG.STORAGE.USER_KEY;
+    const getRouteUrl = (route) => `${window.location.origin}${route}`;
 
     return {
         /**
@@ -42,6 +43,13 @@ const Auth = (() => {
             try {
                 const safeUser = user && typeof user === 'object' ? user : {};
                 localStorage.setItem(USER_KEY, JSON.stringify(safeUser));
+                if (window.DiagnosticLogger && typeof DiagnosticLogger.logAuth === 'function') {
+                    DiagnosticLogger.logAuth('session_set', {
+                        user_id: safeUser.id_usuario || null,
+                        rol: safeUser.rol || null,
+                        source: 'frontend/js/auth.js'
+                    });
+                }
             } catch (err) {
                 console.error('[Auth] Error guardando usuario en localStorage', err);
                 localStorage.setItem(USER_KEY, JSON.stringify({}));
@@ -84,11 +92,40 @@ const Auth = (() => {
         /**
          * Cerrar sesión
          */
-        logout() {
+        async logout(notifyBackend = true) {
+            const token = this.getToken();
+
+            if (window.DiagnosticLogger && typeof DiagnosticLogger.logAuth === 'function') {
+                DiagnosticLogger.logAuth('logout_requested', {
+                    notifyBackend,
+                    has_token: !!token,
+                    source: 'frontend/js/auth.js'
+                });
+            }
+
+            if (notifyBackend && token) {
+                try {
+                    await fetch(`${CONFIG.API.ENDPOINTS.USUARIOS}?action=logout`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({})
+                    });
+                } catch (_) {
+                    // no bloquea logout local
+                }
+            }
+
+            this.clearLocalSession();
+            window.location.href = getRouteUrl(CONFIG.ROUTES.INDEX);
+        },
+
+        clearLocalSession() {
             localStorage.removeItem(TOKEN_KEY);
             localStorage.removeItem(USER_KEY);
             localStorage.removeItem(CONFIG.STORAGE.CART_KEY);
-            window.location.href = '/7A_Concurrente/Despacho%20de%20abogados/frontend/index.html';
         },
 
         /**
@@ -96,9 +133,15 @@ const Auth = (() => {
          */
         async register(nombre, email, password, telefono = '', saldo = 0) {
             try {
+                const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
                 const response = await fetch(`${CONFIG.API.ENDPOINTS.USUARIOS}?action=registro`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Request-ID': requestId,
+                        'X-Diag-Action': '#registro-submit',
+                        'X-Diag-View': window.location.pathname.split('/').pop() || 'unknown'
+                    },
                     body: JSON.stringify({
                         nombre,
                         email,
@@ -110,6 +153,17 @@ const Auth = (() => {
                 });
 
                 const data = await response.json();
+
+                if (window.DiagnosticLogger && typeof DiagnosticLogger.logApiResult === 'function') {
+                    DiagnosticLogger.logApiResult({
+                        requestId,
+                        method: 'POST',
+                        url: `${CONFIG.API.ENDPOINTS.USUARIOS}?action=registro`,
+                        view: window.location.pathname.split('/').pop() || 'unknown',
+                        action: '#registro-submit',
+                        actionText: 'Registrarse'
+                    }, response.status, data, 0);
+                }
 
                 if (data.success) {
                     this.setAuth(data.data.token, data.data.user);
@@ -131,7 +185,7 @@ const Auth = (() => {
                 if (!token) return null;
 
                 const response = await fetch(
-                    `${CONFIG.API.BASE}/get_saldo_actual.php`,
+                    `${CONFIG.API.ENDPOINTS.USUARIOS}?action=saldo`,
                     {
                         method: 'GET',
                         headers: {
@@ -184,13 +238,30 @@ const Auth = (() => {
          */
         async login(email, password) {
             try {
+                const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
                 const response = await fetch(`${CONFIG.API.ENDPOINTS.USUARIOS}?action=login`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Request-ID': requestId,
+                        'X-Diag-Action': '#login-submit',
+                        'X-Diag-View': window.location.pathname.split('/').pop() || 'unknown'
+                    },
                     body: JSON.stringify({ email, password })
                 });
 
                 const data = await response.json();
+
+                if (window.DiagnosticLogger && typeof DiagnosticLogger.logApiResult === 'function') {
+                    DiagnosticLogger.logApiResult({
+                        requestId,
+                        method: 'POST',
+                        url: `${CONFIG.API.ENDPOINTS.USUARIOS}?action=login`,
+                        view: window.location.pathname.split('/').pop() || 'unknown',
+                        action: '#login-submit',
+                        actionText: 'Iniciar Sesión'
+                    }, response.status, data, 0);
+                }
 
                 if (data.success) {
                     this.setAuth(data.data.token, data.data.user);

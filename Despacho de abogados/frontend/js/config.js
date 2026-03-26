@@ -1,5 +1,15 @@
 // Configuración de URLs y constantes
-const API_BASE_URL = 'http://localhost/7A_Concurrente/Despacho%20de%20abogados/backend/api';
+const FRONTEND_SPLIT = '/frontend/';
+const EJS_DEV_ORIGIN = 'http://localhost:3000';
+const projectBasePath = window.location.pathname.includes(FRONTEND_SPLIT)
+    ? window.location.pathname.split(FRONTEND_SPLIT)[0]
+    : '/7A_Concurrente/Despacho%20de%20abogados';
+const FRONTEND_BASE = `${projectBasePath}/frontend`;
+
+const API_BASE_URL = window.__API_BASE_URL
+    || (window.location.origin === EJS_DEV_ORIGIN
+        ? '/backend/api'
+        : `${window.location.origin}${projectBasePath}/backend/api`);
 
 const CONFIG = {
     API: {
@@ -11,7 +21,9 @@ const CONFIG = {
             TRAMITES: `${API_BASE_URL}/controllers/tramites.php`,
             CASOS: `${API_BASE_URL}/controllers/casos.php`,
             VENTAS: `${API_BASE_URL}/controllers/ventas.php`,
-            PRODUCTOS: `${API_BASE_URL}/controllers/productos.php`
+            PRODUCTOS: `${API_BASE_URL}/controllers/productos.php`,
+            TICKETS: `${API_BASE_URL}/controllers/tickets.php`,
+            FACTURACION: `${API_BASE_URL}/controllers/facturacion.php`
         }
     },
     STORAGE: {
@@ -23,6 +35,13 @@ const CONFIG = {
         ADMIN: 'admin',
         ABOGADO: 'abogado',
         CLIENTE: 'cliente'
+    },
+    ROUTES: {
+        INDEX: `${FRONTEND_BASE}/index.html`,
+        LOGIN: `${FRONTEND_BASE}/login.html`,
+        HOME: `${FRONTEND_BASE}/home.html`,
+        ADMIN: `${FRONTEND_BASE}/admin.html`,
+        FACTURACION: `${FRONTEND_BASE}/facturacion.html`
     }
 };
 

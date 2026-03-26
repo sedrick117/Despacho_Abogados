@@ -1,201 +1,136 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo - Despacho de Abogados</title>
-    <link rel="stylesheet" href="css/variables.css">
-    <link rel="stylesheet" href="css/admin.css">
-</head>
-<body>
-    <!-- Navbar -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Admin - Despacho Legal</title>
+    <link rel="stylesheet" href="css/notifications.css" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
     <nav class="navbar-admin">
-        <div class="container">
-            <h1><a href="home.html">Despacho Legal - Panel Admin</a></h1>
-            <div class="admin-nav-right">
-                <button class="btn btn-outline btn-small" onclick="logout()">Cerrar Sesión</button>
-            </div>
+      <div class="container">
+        <h1>
+          <a href="home.html">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M3.75 21h16.5M4.5 3h15a.75.75 0 0 1 .75.75V21H3.75V3.75A.75.75 0 0 1 4.5 3ZM9 9h6m-6 3.75h6m-6 3.75h6"/>
+              </svg>
+            </span>
+            <span>Despacho Legal - Panel Admin</span>
+          </a>
+        </h1>
+        <div class="admin-nav-right">
+          <button class="btn btn-outline btn-small" onclick="logout()">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M15.75 9V5.625A2.625 2.625 0 0 0 13.125 3h-6.75A2.625 2.625 0 0 0 3.75 5.625v12.75A2.625 2.625 0 0 0 6.375 21h6.75a2.625 2.625 0 0 0 2.625-2.625V15"/>
+                <path d="M18 12H9m9 0-3-3m3 3-3 3"/>
+              </svg>
+            </span>
+            <span>Cerrar Sesión</span>
+          </button>
         </div>
+      </div>
     </nav>
 
-    <!-- Sidebar -->
     <div class="admin-container">
-        <aside class="sidebar">
-            <ul class="sidebar-menu">
-                <li><a href="#" onclick="showTab('dashboard')" class="nav-link active">📊 Dashboard</a></li>
-                <li><a href="#" onclick="showTab('usuarios')" class="nav-link">👥 Usuarios</a></li>
-                <li><a href="#" onclick="showTab('abogados')" class="nav-link">⚖️ Crear Abogado</a></li>
-                <li><a href="#" onclick="showTab('servicios')" class="nav-link">📋 Servicios</a></li>
-                <li><a href="#" onclick="showTab('casos')" class="nav-link">📁 Casos</a></li>
-            </ul>
-        </aside>
+      <aside class="sidebar">
+        <ul class="sidebar-menu">
+          <li><a href="#" onclick="showTab('dashboard')" class="nav-link active"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3.75 3.75h7.5v7.5h-7.5v-7.5Zm9 0h7.5v4.5h-7.5v-4.5Zm0 6h7.5v10.5h-7.5V9.75Zm-9 3h7.5v7.5h-7.5v-7.5Z"/></svg></span><span>Dashboard</span></a></li>
+          <li><a href="#" onclick="showTab('usuarios')" class="nav-link"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 19.125a7.5 7.5 0 1 0-6 0M18 19.5a3.75 3.75 0 1 0-3.75-3.75"/></svg></span><span>Usuarios</span></a></li>
+          <li><a href="#" onclick="showTab('abogados')" class="nav-link"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 14.25a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Zm-7.5 6v-.75A4.5 4.5 0 0 1 9 15h6a4.5 4.5 0 0 1 4.5 4.5v.75"/></svg></span><span>Crear Abogado</span></a></li>
+          <li><a href="#" onclick="showTab('servicios')" class="nav-link"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.75 3h10.5A2.25 2.25 0 0 1 19.5 5.25v13.5A2.25 2.25 0 0 1 17.25 21H6.75A2.25 2.25 0 0 1 4.5 18.75V5.25A2.25 2.25 0 0 1 6.75 3Z"/><path d="M8.25 8.25h7.5m-7.5 3.75h7.5m-7.5 3.75h4.5"/></svg></span><span>Servicios</span></a></li>
+          <li><a href="#" onclick="showTab('casos')" class="nav-link"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 12.75 11.25 15 15 9.75"/><path d="M21 12c0 4.59-3.66 8.46-8.25 9.09a3.27 3.27 0 0 1-1.5 0C6.66 20.46 3 16.59 3 12c0-4.59 3.66-8.46 8.25-9.09.5-.07 1-.07 1.5 0C17.34 3.54 21 7.41 21 12Z"/></svg></span><span>Casos</span></a></li>
+        </ul>
+      </aside>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Dashboard Tab -->
-            <section id="dashboard" class="tab-content active">
-                <h2>Dashboard</h2>
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <h3 id="total-usuarios">0</h3>
-                        <p>Total de Usuarios</p>
-                    </div>
-                    <div class="stat-card">
-                        <h3 id="total-abogados">0</h3>
-                        <p>Abogados</p>
-                    </div>
-                    <div class="stat-card">
-                        <h3 id="total-clientes">0</h3>
-                        <p>Clientes</p>
-                    </div>
-                    <div class="stat-card">
-                        <h3 id="total-ventas">0</h3>
-                        <p>Ventas Procesadas</p>
-                    </div>
-                </div>
-            </section>
+      <main class="main-content">
+        <section id="dashboard" class="tab-content active">
+          <h2>Dashboard</h2>
+          <div class="stats-grid">
+            <div class="stat-card"><h3 id="total-usuarios">0</h3><p>Total de Usuarios</p></div>
+            <div class="stat-card"><h3 id="total-abogados">0</h3><p>Abogados</p></div>
+            <div class="stat-card"><h3 id="total-clientes">0</h3><p>Clientes</p></div>
+            <div class="stat-card"><h3 id="total-ventas">0</h3><p>Ventas Procesadas</p></div>
+          </div>
+        </section>
 
-            <!-- Usuarios Tab -->
-            <section id="usuarios" class="tab-content">
-                <h2>Gestión de Usuarios</h2>
-                <div class="controls">
-                    <input type="text" id="search-usuarios" class="form-input" placeholder="Buscar por email o nombre" style="max-width: 300px;">
-                    <select id="filter-rol" class="form-input" style="max-width: 200px;">
-                        <option value="">-- Todos los roles --</option>
-                        <option value="cliente">Cliente</option>
-                        <option value="abogado">Abogado</option>
-                        <option value="admin">Admin</option>
-                    </select>
-                </div>
+        <section id="usuarios" class="tab-content">
+          <h2>Gestión de Usuarios</h2>
+          <div class="controls">
+            <input type="text" id="search-usuarios" class="form-input" placeholder="Buscar por email o nombre" style="max-width: 300px;">
+            <select id="filter-rol" class="form-input" style="max-width: 200px;">
+              <option value="">-- Todos los roles --</option>
+              <option value="cliente">Cliente</option>
+              <option value="abogado">Abogado</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
 
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nombre</th>
-                            <th>Email</th>
-                            <th>Rol Actual</th>
-                            <th>Teléfono</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="usuarios-tbody">
-                        <tr>
-                            <td colspan="6" class="text-center">Cargando...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
+          <table class="table">
+            <thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol Actual</th><th>Teléfono</th><th>Acciones</th></tr></thead>
+            <tbody id="usuarios-tbody"><tr><td colspan="6" class="text-center">Cargando...</td></tr></tbody>
+          </table>
+        </section>
 
-            <!-- Crear Abogado Tab -->
-            <section id="abogados" class="tab-content">
-                <h2>Crear Nuevo Abogado</h2>
+        <section id="abogados" class="tab-content">
+          <h2>Crear Nuevo Abogado</h2>
+          <form id="create-abogado-form" onsubmit="handleCreateAbogado(event)" class="form-section">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Nombre Completo</label><input type="text" name="nombre" class="form-input" required></div>
+              <div class="form-group"><label class="form-label">Email</label><input type="email" name="email" class="form-input" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Contraseña</label><input type="password" name="password" class="form-input" required><small>Min 8 caracteres, mayúscula, número y símbolo</small></div>
+              <div class="form-group"><label class="form-label">Teléfono</label><input type="tel" name="telefono" class="form-input"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Especialidad</label><input type="text" name="especialidad" class="form-input" placeholder="Ej: Derecho Civil"></div>
+              <div class="form-group"><label class="form-label">Años de Experiencia</label><input type="number" name="experiencia" class="form-input" min="0"></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Crear Abogado</button>
+          </form>
+        </section>
 
-                <form id="create-abogado-form" onsubmit="handleCreateAbogado(event)" class="form-section">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Nombre Completo</label>
-                            <input type="text" name="nombre" class="form-input" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Email</label>
-                            <input type="email" name="email" class="form-input" required>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Contraseña</label>
-                            <input type="password" name="password" class="form-input" required>
-                            <small>Min 8 caracteres, mayúscula, número y símbolo</small>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Teléfono</label>
-                            <input type="tel" name="telefono" class="form-input">
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Especialidad</label>
-                            <input type="text" name="especialidad" class="form-input" placeholder="Ej: Derecho Civil">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Años de Experiencia</label>
-                            <input type="number" name="experiencia" class="form-input" min="0">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Crear Abogado</button>
-                </form>
-            </section>
-
-            <!-- Servicios Tab -->
-            <section id="servicios" class="tab-content">
-                <h2>Gestión de Servicios</h2>
-                <p class="text-muted">Esta sección permite gestionar los servicios disponibles.</p>
-                <div id="servicios-list" class="grid grid-3">
-                    <!-- Cargará dinámicamente -->
-                </div>
-            </section>
-
-            <!-- Casos Tab -->
-            <section id="casos" class="tab-content">
-                <h2>Gestión de Casos</h2>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>ID Caso</th>
-                            <th>Estado</th>
-                            <th>Cliente</th>
-                            <th>Abogado</th>
-                            <th>Fecha Inicio</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="casos-tbody">
-                        <tr>
-                            <td colspan="6" class="text-center">Cargando...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
-        </main>
+        <section id="servicios" class="tab-content"><h2>Gestión de Servicios</h2><p class="text-muted">Esta sección permite gestionar los servicios disponibles.</p><div id="servicios-list" class="grid grid-3"></div></section>
+        <section id="casos" class="tab-content">
+          <h2>Gestión de Casos</h2>
+          <table class="table">
+            <thead><tr><th>ID Caso</th><th>Estado</th><th>Cliente</th><th>Abogado</th><th>Fecha Inicio</th><th>Acciones</th></tr></thead>
+            <tbody id="casos-tbody"><tr><td colspan="6" class="text-center">Cargando...</td></tr></tbody>
+          </table>
+        </section>
+      </main>
     </div>
 
-    <!-- Modal cambiar rol -->
     <div id="role-modal" class="modal">
-        <div class="modal-content">
-            <span class="close" onclick="closeRoleModal()">&times;</span>
-            <h2>Cambiar Rol de Usuario</h2>
-
-            <div class="form-group">
-                <label class="form-label">Usuario</label>
-                <p id="modal-user-info" style="padding: var(--spacing-md); background: var(--light-gray); border-radius: var(--border-radius);"></p>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Nuevo Rol</label>
-                <select id="new-rol" class="form-input">
-                    <option value="cliente">Cliente</option>
-                    <option value="abogado">Abogado</option>
-                    <option value="admin">Admin</option>
-                </select>
-            </div>
-
-            <div class="modal-actions">
-                <button class="btn btn-danger" onclick="closeRoleModal()">Cancelar</button>
-                <button class="btn btn-primary" onclick="updateUserRole()">Actualizar Rol</button>
-            </div>
+      <div class="modal-content">
+        <span class="close" onclick="closeRoleModal()">&times;</span>
+        <h2>Cambiar Rol de Usuario</h2>
+        <div class="form-group">
+          <label class="form-label">Usuario</label>
+          <p id="modal-user-info" style="padding: var(--spacing-md); background: var(--light-gray); border-radius: var(--border-radius);"></p>
         </div>
+        <div class="form-group">
+          <label class="form-label">Nuevo Rol</label>
+          <select id="new-rol" class="form-input"><option value="cliente">Cliente</option><option value="abogado">Abogado</option><option value="admin">Admin</option></select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-danger" onclick="closeRoleModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="updateUserRole()">Actualizar Rol</button>
+        </div>
+      </div>
     </div>
 
-    <!-- Toast Notification -->
     <div id="toast" class="toast"></div>
 
-    <script src="js/config.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/admin.js"></script>
-</body>
+    <script src="js/notifications.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/diagnostic-logger.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/admin.js" defer></script>
+  </body>
 </html>

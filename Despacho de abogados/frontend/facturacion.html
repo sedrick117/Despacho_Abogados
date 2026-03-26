@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Facturación - Despacho Legal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .card { background: #fff; border: 1px solid #dbeafe; border-radius: 14px; box-shadow: 0 10px 20px rgba(2,44,87,.07); }
+      .field-label { display:block; margin-bottom: 6px; font-size: .85rem; color: #334155; font-weight: 600; }
+      .field-input { width:100%; border:1px solid #cbd5e1; border-radius: 10px; padding: .65rem .75rem; font-size: .95rem; }
+      .field-input.readonly { background:#f1f5f9; color:#334155; cursor:not-allowed; }
+      .field-input:focus { outline:none; border-color:#1586c3; box-shadow: 0 0 0 3px rgba(21,134,195,.15); }
+      .field-input.is-invalid { border-color:#dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,.12); }
+      .btn-primary { background:#1586c3; color:#fff; border:none; border-radius:10px; padding:.72rem 1rem; font-weight:600; transition:all .18s ease; box-shadow:0 6px 12px rgba(15,108,160,.2); }
+      .btn-primary:hover { background:#0f6ca0; transform:translateY(-1px); box-shadow:0 10px 18px rgba(15,108,160,.25); }
+      .alert-info { border:1px solid #bae6fd; background:#f0f9ff; color:#0c4a6e; border-radius:10px; padding:.8rem; font-size:.9rem; }
+      .fact-panel-title { color:#0f172a; letter-spacing:-.01em; }
+      .brand-link { display:inline-flex; align-items:center; gap:.45rem; text-decoration:none; color:inherit; }
+      .brand-icon { width:26px; height:26px; border-radius:8px; background:#e0f2fe; color:#0369a1; display:inline-flex; align-items:center; justify-content:center; }
+      .brand-icon svg { width:16px; height:16px; }
+      .btn-icon { display:inline-flex; align-items:center; justify-content:center; margin-right:.4rem; }
+      .btn-icon svg { width:16px; height:16px; }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-40">
+      <nav class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-6">
+          <a href="index.html" class="text-lg font-bold text-slate-900 brand-link">
+            <span class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15a.75.75 0 0 1 .75.75V21H3.75V3.75A.75.75 0 0 1 4.5 3ZM9 9h6m-6 3.75h6m-6 3.75h6"/>
+              </svg>
+            </span>
+            <span>Despacho Legal</span>
+          </a>
+          <a href="home.html" class="text-sm font-medium text-slate-700 hover:text-sky-700">Home</a>
+          <a href="facturacion.html" class="text-sm font-medium text-sky-700">Facturación</a>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span id="fact-user-name" class="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700">Usuario</span>
+        </div>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold tracking-tight">Facturación</h1>
+        <p class="mt-1 text-sm text-slate-600">Captura o confirma tus datos fiscales y genera tu factura de forma segura.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section class="card lg:col-span-2 p-6">
+          <h2 class="text-lg font-semibold mb-4 fact-panel-title">Formulario fiscal</h2>
+          <form id="facturacion-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2"><label for="fiscal-id" class="field-label">ID fiscal (autogenerado)</label><input id="fiscal-id" class="field-input bg-slate-100" readonly /></div>
+              <div class="sm:col-span-2"><label for="venta-id" class="field-label">ID de venta *</label><input id="venta-id" type="number" class="field-input readonly" required readonly /><p id="sale-help" class="mt-1 text-xs text-slate-500">El ID de venta se asigna automáticamente desde tu compra.</p></div>
+              <div class="sm:col-span-2"><label for="rfc" class="field-label">RFC *</label><input id="rfc" class="field-input" required maxlength="20" placeholder="XAXX010101000" /></div>
+              <div class="sm:col-span-2"><label for="razon-social" class="field-label">Razón social *</label><input id="razon-social" class="field-input" required maxlength="200" /></div>
+              <div><label for="correo" class="field-label">Correo</label><input id="correo" type="email" class="field-input" maxlength="150" /></div>
+              <div><label for="telefono" class="field-label">Teléfono</label><input id="telefono" class="field-input" maxlength="30" /></div>
+              <div class="sm:col-span-2"><label for="calle" class="field-label">Calle</label><input id="calle" class="field-input" maxlength="150" /></div>
+              <div><label for="numero-ext" class="field-label">Número exterior</label><input id="numero-ext" class="field-input" maxlength="20" /></div>
+              <div><label for="numero-int" class="field-label">Número interior</label><input id="numero-int" class="field-input" maxlength="20" /></div>
+              <div><label for="colonia" class="field-label">Colonia</label><input id="colonia" class="field-input" maxlength="120" /></div>
+              <div><label for="municipio" class="field-label">Municipio</label><input id="municipio" class="field-input" maxlength="120" /></div>
+              <div>
+                <label for="estado" class="field-label">Estado</label>
+                <input id="estado" class="field-input" maxlength="120" list="estados-mx" placeholder="Selecciona o escribe un estado" />
+                <datalist id="estados-mx">
+                  <option value="Aguascalientes"></option><option value="Baja California"></option><option value="Baja California Sur"></option>
+                  <option value="Campeche"></option><option value="Chiapas"></option><option value="Chihuahua"></option>
+                  <option value="Ciudad de México"></option><option value="Coahuila"></option><option value="Colima"></option>
+                  <option value="Durango"></option><option value="Estado de México"></option><option value="Guanajuato"></option>
+                  <option value="Guerrero"></option><option value="Hidalgo"></option><option value="Jalisco"></option>
+                  <option value="Michoacán"></option><option value="Morelos"></option><option value="Nayarit"></option>
+                  <option value="Nuevo León"></option><option value="Oaxaca"></option><option value="Puebla"></option>
+                  <option value="Querétaro"></option><option value="Quintana Roo"></option><option value="San Luis Potosí"></option>
+                  <option value="Sinaloa"></option><option value="Sonora"></option><option value="Tabasco"></option>
+                  <option value="Tamaulipas"></option><option value="Tlaxcala"></option><option value="Veracruz"></option>
+                  <option value="Yucatán"></option><option value="Zacatecas"></option>
+                </datalist>
+              </div>
+              <div><label for="pais" class="field-label">País *</label><input id="pais" class="field-input" value="México" data-auto-default="true" required maxlength="100" /></div>
+              <div>
+                <label for="cp" class="field-label">Código postal *</label>
+                <input id="cp" class="field-input" required maxlength="5" inputmode="numeric" pattern="[0-9]{5}" placeholder="Ej. 06000" />
+                <p id="cp-help" class="mt-1 text-xs text-slate-500">Debe contener 5 dígitos numéricos.</p>
+              </div>
+              <div><label for="regimen" class="field-label">Régimen fiscal *</label><input id="regimen" class="field-input" value="601" data-auto-default="true" required maxlength="100" /></div>
+              <div class="sm:col-span-2"><label for="uso-cfdi" class="field-label">Uso CFDI *</label><input id="uso-cfdi" class="field-input" value="G03" data-auto-default="true" required maxlength="10" /></div>
+            </div>
+
+            <button id="btn-generar" type="submit" class="btn-primary w-full">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6.75V3.75m0 3h3m-3 0-4.5 4.5m-4.5.75h4.5m-4.5 3h7.5M6 21h9a2.25 2.25 0 0 0 2.25-2.25v-6"/>
+                </svg>
+              </span>
+              <span>Guardar datos y generar factura</span>
+            </button>
+          </form>
+        </section>
+
+        <aside class="card p-6 h-fit">
+          <h2 class="text-lg font-semibold mb-4 fact-panel-title">Resultado</h2>
+          <div id="result-container" class="alert-info">Completa el formulario y genera tu factura.</div>
+          <div id="loading" class="hidden mt-4 text-sm text-slate-500">Procesando...</div>
+        </aside>
+      </div>
+    </main>
+
+    <script src="js/notifications.js" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/diagnostic-logger.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/facturacion.js" defer></script>
+  </body>
+</html>

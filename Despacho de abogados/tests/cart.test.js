@@ -8,8 +8,12 @@ test('test', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Contraseña' }).click();
   await page.getByRole('textbox', { name: 'Contraseña' }).fill('(Pop.123)');
   await page.locator('#login-submit').click();
-  await page.getByRole('link', { name: 'Trámites' }).click();
-  await page.getByRole('button', { name: 'Agregar al Carrito' }).nth(1).click();
-  await page.locator('#modal-abogado').selectOption('3');
+  await expect(page).toHaveURL(/home\.html/);
+  await page.getByRole('link', { name: 'Servicios' }).click();
+  await page.getByRole('button', { name: 'Agregar al Carrito' }).first().click();
+  await page.locator('#modal-abogado').selectOption({ index: 1 });
   await page.locator('#cart-modal').getByRole('button', { name: 'Agregar al Carrito' }).click();
+  await expect(page.locator('#cart-modal')).not.toHaveClass(/active/);
+  await page.locator('.cart-widget').click();
+  await expect(page.locator('#cart-items')).not.toContainText('Carrito vacío');
 });
